@@ -63,7 +63,20 @@ async function health() {
   return r.json()
 }
 
-async function speak(text, itemId) {
+/**
+ * The engine sometimes stops early. Measured over complete takes, this voice
+ * reads Urdu at 0.062-0.066 seconds a character, and the rate barely moves
+ * between seeds — so anything under 0.05 is missing a chunk of the text, not
+ * merely a brisker delivery. Caught one take at 0.042 that had silently
+ * dropped its last third.
+ */
+const SECONDS_PER_CHAR = 0.05
+
+function looksTruncated(text, duration) {
+  return duration < text.length * SECONDS_PER_CHAR
+}
+
+async function speak(text, itemId, seed) {
   const r = await fetch(API + '/v1/speak', {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
@@ -71,10 +84,11 @@ async function speak(text, itemId) {
       text,
       voice: 'viraj',
       language: 'ur',
-      impression: 'neutral',
-      emotion_scale: 0.35,
-      temperature: 0.5,
+      impression: 'warm',
+      emotion_scale: 0.3,
+      temperature: 0.62,
       item_id: itemId,
+      seed,
       inline: false,
     }),
   })
@@ -109,7 +123,8 @@ try {
   const where = ALL ? 'callable' : 'callable and released'
   const sql =
     `select queue_no, lead_id, business_name, city, owner_name, owner_role,
-            tier, score, recommended_service, key_insight, phone
+            tier, score, recommended_service, key_insight, rating,
+            reviews_count, business_snapshot
      from public.leads where ${where} order by queue_no` +
     (LIMIT ? ' limit ' + LIMIT : '')
 
@@ -132,7 +147,20 @@ try {
     const text = buildUrduBrief(lead)
 
     try {
-      const clip = await speak(text, lead.lead_id)
+      let clip = await speak(text, lead.lead_id, 1234)
+
+      for (let attempt = 1; attempt <= 4 && looksTruncated(text, clip.duration); attempt++) {
+        console.log(
+          `  #${String(lead.queue_no).padStart(3)}  only ${clip.duration}s for ` +
+          `${text.length} chars — retrying`,
+        )
+        clip = await speak(text, lead.lead_id, 1234 + attempt * 101)
+      }
+
+      if (looksTruncated(text, clip.duration)) {
+        throw new Error(`truncated: ${clip.duration}s for ${text.length} chars`)
+      }
+
       await download(clip.url, dest)
 
       await client.query(

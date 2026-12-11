@@ -94,3 +94,91 @@ body {
   background: #fff;
   border: 4px solid #7b6fd6;
 }
+
+/* Buttons
+   -------------------------------------------------------------------------
+   Tailwind v4's reset gives buttons `cursor: default`, which made every
+   control on this page feel dead under the mouse. These rules put the hand
+   cursor back and give one consistent, soft press across the whole app. */
+
+button,
+[role='button'],
+summary,
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  cursor: pointer;
+}
+
+button:disabled,
+[role='button'][aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.18s ease,
+    filter 0.14s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(1.06) saturate(1.03);
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.98);
+}
+
+/* Keyboard users get the same affordance the mouse does. */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/* Text fields lift their border instead of jumping. */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 4px #7b6fd622;
+}
+
+a {
+  cursor: pointer;
+}
+
+a:hover {
+  filter: brightness(1.08);
+}
+
+/* Respect anyone who has asked their system to stop animating things. */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  select,
+  input,
+  textarea,
+  .animate-bob,
+  .animate-flicker {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  button:not(:disabled):hover,
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
