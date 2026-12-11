@@ -1,13 +1,22 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { authRedirect } from '../lib/authRedirect'
+
+/** Where Supabase should send people after they click the email link. */
+export const redirectTo = window.location.origin + import.meta.env.BASE_URL
 
 export default function Login() {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(authRedirect.error ?? '')
   const [notice, setNotice] = useState('')
+
+  // An expired or already-used link is the one failure people actually hit,
+  // so offer the way out right next to the message instead of making them
+  // start over.
+  const [canResend, setCanResend] = useState(Boolean(authRedirect.error))
 
   async function submit(e) {
     e.preventDefault()
@@ -26,12 +35,40 @@ export default function Login() {
         const { data, error: err } = await supabase.auth.signUp({
           email,
           password,
+          options: { emailRedirectTo: redirectTo },
         })
         if (err) throw err
         if (!data.session) {
-          setNotice('Account created. Check your email to confirm, then sign in.')
+          setNotice(
+            'Account ban gaya. Apna email kholein aur confirm wale link par click karein.',
+          )
+          setCanResend(true)
         }
       }
+    } catch (err) {
+      setError(err.message)
+      if (/confirm/i.test(err.message)) setCanResend(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function resend() {
+    if (!email) {
+      setError('Pehle apna email likhein, phir naya link mangwayein.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { error: err } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: redirectTo },
+      })
+      if (err) throw err
+      setNotice('Naya link bhej diya gaya hai. Apna email dekhiye.')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -100,6 +137,17 @@ export default function Login() {
             {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
         </form>
+
+        {canResend && (
+          <button
+            type="button"
+            onClick={resend}
+            disabled={busy}
+            className="text-brand-600 mt-3 w-full text-[14px] font-bold disabled:opacity-50"
+          >
+            Naya confirm link bhejein
+          </button>
+        )}
 
         <button
           type="button"

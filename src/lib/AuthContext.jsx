@@ -11,11 +11,20 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return
-      setSession(data.session ?? null)
-      setLoading(false)
-    })
+    // An expired or already-used email link makes getSession reject while it
+    // tries to redeem the code in the URL. Without this catch the app sat on
+    // "Loading…" for ever and the person never reached the sign-in form.
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setSession(data.session ?? null)
+      })
+      .catch(() => {
+        if (active) setSession(null)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s ?? null)

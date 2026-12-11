@@ -13,6 +13,8 @@ import {
 import AdminView from './components/AdminView'
 import AllProfiles from './components/AllProfiles'
 import Login from './components/Login'
+import Welcome from './components/Welcome'
+import { authRedirect } from './lib/authRedirect'
 import ProfileView from './components/ProfileView'
 import Sidebar from './components/Sidebar'
 import { ActionModal } from './components/ActionModals'
@@ -57,6 +59,7 @@ export default function App() {
   const [modalError, setModalError] = useState('')
   const [speaking, setSpeaking] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [justConfirmed, setJustConfirmed] = useState(authRedirect.confirmed)
   const [error, setError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [toast, setToast] = useState('')
@@ -291,6 +294,11 @@ export default function App() {
   }
 
   if (!user) return <Login />
+
+  // Straight off the confirm link: say so before dropping them into the queue.
+  if (justConfirmed) {
+    return <Welcome email={user.email} onStart={() => setJustConfirmed(false)} />
+  }
 
   if (loading) {
     return <Centered>Loading your queue…</Centered>

@@ -1,3 +1,6 @@
+// Read the email-link result before the client can clear it from the URL.
+import './authRedirect'
+
 import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
