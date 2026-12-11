@@ -1,0 +1,125 @@
+import { useMemo, useState } from 'react'
+import { Pill, TierBadge } from './Badges'
+
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'pending', label: 'Pending' },
+  { key: 'done', label: 'Done' },
+  { key: 'skip', label: 'Skipped' },
+]
+
+export default function AllProfiles({ leads, responses, onOpen }) {
+  const [filter, setFilter] = useState('all')
+  const [term, setTerm] = useState('')
+
+  const rows = useMemo(() => {
+    const q = term.trim().toLowerCase()
+    return leads.filter((l) => {
+      const r = responses.get(l.lead_id)
+      const state = r ? r.action : 'pending'
+      if (filter !== 'all' && state !== filter) return false
+      if (!q) return true
+      return (
+        l.business_name?.toLowerCase().includes(q) ||
+        l.city?.toLowerCase().includes(q) ||
+        l.lead_id?.toLowerCase().includes(q) ||
+        String(l.queue_no) === q
+      )
+    })
+  }, [leads, responses, filter, term])
+
+  const counts = useMemo(() => {
+    let done = 0
+    let skip = 0
+    for (const l of leads) {
+      const r = responses.get(l.lead_id)
+      if (r?.action === 'done') done += 1
+      else if (r?.action === 'skip') skip += 1
+    }
+    return { done, skip, pending: leads.length - done - skip }
+  }, [leads, responses])
+
+  return (
+    <>
+      <div className="card-soft flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-5 py-4">
+        <div>
+          <h2 className="text-[22px] font-extrabold">All Profiles</h2>
+          <div className="text-ink-soft text-[13px]">
+            {leads.length} assigned · {counts.done} done · {counts.skip} skipped ·{' '}
+            {counts.pending} pending
+          </div>
+        </div>
+        <input
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          placeholder="Search name, city or lead id"
+          className="border-brand-300 w-full rounded-[14px] border bg-white px-4 py-2.5 text-[14px] outline-none sm:w-[280px]"
+        />
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => setFilter(f.key)}
+            className={`rounded-full px-4 py-2 text-[13px] font-extrabold transition ${
+              filter === f.key
+                ? 'bg-brand-600 text-white'
+                : 'text-brand-ink bg-white hover:bg-brand-50'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="card-soft mt-[18px] p-8 text-center">
+          <p className="text-ink-soft">Nothing matches that filter.</p>
+        </div>
+      ) : (
+        <div className="mt-[18px] grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+          {rows.map((l) => {
+            const r = responses.get(l.lead_id)
+            return (
+              <button
+                key={l.lead_id}
+                type="button"
+                onClick={() => onOpen(l.queue_no)}
+                className="rounded-[20px] bg-white p-[17px] text-left shadow-[0_10px_26px_#6558c912] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_#6558c91f]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-ink-soft text-[12px] font-extrabold">
+                    #{l.queue_no}
+                  </span>
+                  <TierBadge tier={l.tier} />
+                </div>
+
+                <div className="mt-2 line-clamp-2 text-[16px] leading-snug font-extrabold">
+                  {l.business_name}
+                </div>
+                <div className="text-ink-soft mt-1 text-[13px]">{l.city}</div>
+                {l.owner_name && (
+                  <div className="text-ink-soft mt-0.5 truncate text-[13px]">
+                    {l.owner_name}
+                  </div>
+                )}
+
+                <div className="mt-3">
+                  {r ? (
+                    <Pill tone={r.action === 'done' ? 'go' : 'skip'}>
+                      {r.action === 'done' ? '✅ Done' : '⏭️ Skipped'}
+                    </Pill>
+                  ) : (
+                    <Pill tone="muted">Pending</Pill>
+                  )}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </>
+  )
+}

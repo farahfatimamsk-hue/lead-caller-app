@@ -1,0 +1,26 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+*.log
+
+# Secrets. Never commit.
+.env
+.env.*
+!.env.example
+
+# Lead data: contains business owners' names, phones and emails.
+# Regenerate from the source CSV with scripts/import-csv.mjs.
+supabase/leads_prepared.csv
+supabase/seed_leads.sql
+
+# Generated audio briefs (they read out owner names and phone numbers),
+# plus the raw wavs, which are large.
+voice-clips/
+
+# Local QA screenshots
+screenshots/*.tmp
+
+# Screenshots show real owners' names, phones and emails. Keep them local.
+screenshots/
