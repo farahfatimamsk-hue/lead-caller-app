@@ -93,7 +93,11 @@ export default function ProfileView({
       {/* hero card */}
       <div className="card-soft mt-[18px] p-[26px]">
         <div className="flex flex-col items-center gap-[26px] text-center md:flex-row md:items-center md:text-left">
-          <BusinessAvatar name={lead.business_name} tier={lead.tier} />
+          <BusinessAvatar
+            name={lead.business_name}
+            tier={lead.tier}
+            imageUrl={lead.image_url}
+          />
 
           <div className="min-w-0 flex-1">
             <h1 className="mb-2.5 text-[30px] leading-tight font-extrabold break-words md:text-[34px]">

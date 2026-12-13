@@ -12,7 +12,7 @@ const LEAD_FIELDS = `
   reviews_count, social_summary, key_insight, business_snapshot,
   weakness_short, recommended_service, pitch_short, call_opener,
   voice_script, warning, outreach_channel, voice_audio_url, voice_path,
-  voice_text_ur
+  voice_text_ur, image_url
 `
 
 /**

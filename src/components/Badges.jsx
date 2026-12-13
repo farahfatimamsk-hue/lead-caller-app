@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 /** Tier badges. HOT gets an animated crown + flame, WARM a golden pill. */
 
 export function TierBadge({ tier }) {
@@ -43,8 +45,20 @@ export function Pill({ children, tone = 'default' }) {
   )
 }
 
-/** Big round avatar with business initials, plus the crown for HOT leads. */
-export function BusinessAvatar({ name, tier, size = 170 }) {
+/**
+ * The business photo when the scrape caught one, initials when it did not.
+ * Google's thumbnails do go away eventually, so a failed load falls back to
+ * the initials rather than leaving a broken image on the page.
+ */
+export function BusinessAvatar({ name, tier, imageUrl, size = 170 }) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const showImage = Boolean(imageUrl) && !imageFailed
+
+  // A new lead gets a fresh attempt even if the last one's image was missing.
+  useEffect(() => {
+    setImageFailed(false)
+  }, [imageUrl])
+
   const initials = (name || '?')
     .replace(/[^A-Za-z0-9 ]/g, ' ')
     .split(/\s+/)
@@ -69,7 +83,18 @@ export function BusinessAvatar({ name, tier, size = 170 }) {
           👑
         </span>
       )}
-      {initials || '?'}
+      {showImage ? (
+        <img
+          src={imageUrl}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setImageFailed(true)}
+          className="h-full w-full rounded-full object-cover"
+        />
+      ) : (
+        initials || '?'
+      )}
     </div>
   )
 }
