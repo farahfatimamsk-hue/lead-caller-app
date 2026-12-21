@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  fetchAdminStats,
   fetchAllResponses,
   fetchTeamProgress,
   responsesToCsv,
@@ -8,23 +7,10 @@ import {
 import { useAuth } from '../lib/AuthContext'
 import LeadsApproval from './LeadsApproval'
 import SchedulesView from './SchedulesView'
+import CallReport from './Dashboard'
 import { exportCalledLeads, pendingScheduleCount } from '../lib/schedules'
 import TeamView from './TeamView'
 
-function Stat({ label, value, tone = 'lav' }) {
-  const tones = {
-    lav: 'bg-brand-50',
-    pink: 'bg-soft-pink',
-    mint: 'bg-soft-mint',
-    cream: 'bg-soft-cream',
-  }
-  return (
-    <div className={`rounded-[22px] p-5 ${tones[tone]}`}>
-      <div className="text-ink-soft text-[13px] font-bold">{label}</div>
-      <div className="mt-1 text-[32px] leading-none font-black">{value ?? '—'}</div>
-    </div>
-  )
-}
 
 /** Managers get the floor; only admins see the Team tab. */
 export default function AdminView() {
@@ -74,17 +60,15 @@ export default function AdminView() {
 }
 
 function Dashboard() {
-  const [stats, setStats] = useState(null)
   const [team, setTeam] = useState([])
   const [responses, setResponses] = useState([])
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchAdminStats(), fetchTeamProgress(), fetchAllResponses()])
-      .then(([s, t, r]) => {
+    Promise.all([fetchTeamProgress(), fetchAllResponses()])
+      .then(([t, r]) => {
         if (!active) return
-        setStats(s)
         setTeam(t)
         setResponses(r)
       })
@@ -159,22 +143,9 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Team ke liye khuli" value={stats?.total_released} tone="mint" />
-          <Stat label="Abhi band" value={stats?.total_locked} tone="cream" />
-          <Stat label="Callable kul" value={stats?.total_callable} />
-          <Stat label="Nikali hui" value={stats?.total_excluded} tone="pink" />
-
-          <Stat label="Done" value={stats?.total_done} tone="mint" />
-          <Stat label="Skipped" value={stats?.total_skipped} tone="pink" />
-          <Stat label="Interested" value={stats?.total_interested} />
-          <Stat label="Meetings" value={stats?.total_meetings} tone="cream" />
-
-          <Stat label="Tasveer wali" value={stats?.total_with_image} />
-          <Stat label="Chalu members" value={stats?.team_active} tone="mint" />
-          <Stat label="Band members" value={stats?.team_disabled} tone="pink" />
-        </div>
       </div>
+
+      <CallReport />
 
       <div className="card-soft p-6">
         <h2 className="text-[20px] font-extrabold">Har member ka kaam</h2>

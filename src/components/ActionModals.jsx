@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 export const DONE_STATUSES = [
   'Interested',
   'Meeting booked',
+  // The end of the funnel: the dashboard counts this as a win.
+  'Converted',
   'Follow up later',
   'Not interested',
   'No answer',

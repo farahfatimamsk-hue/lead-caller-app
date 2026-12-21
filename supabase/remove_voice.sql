@@ -22,7 +22,7 @@ select
   (select count(*) from public.leads where not callable) as total_excluded,
   (select count(*) from public.leads where image_url is not null) as total_with_image,
   (select count(*) from public.responses where action = 'done') as total_done,
-  (select count(*) from public.responses where action = 'skipped') as total_skipped,
+  (select count(*) from public.responses where action = 'skip') as total_skipped,
   (select count(*) from public.responses where status = 'Interested') as total_interested,
   (select count(*) from public.responses where status = 'Meeting booked') as total_meetings,
   (select count(*) from public.user_roles where active) as team_active,

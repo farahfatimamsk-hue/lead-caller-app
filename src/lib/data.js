@@ -113,16 +113,12 @@ export async function saveLastQueueNo(userId, queueNo) {
   if (error) throw error
 }
 
-export async function fetchAdminStats() {
-  const { data, error } = await supabase.from('admin_stats').select('*').maybeSingle()
-  if (error) throw error
-  return data
-}
 
 export async function fetchAllResponses() {
   const { data, error } = await supabase
     .from('responses')
-    .select('lead_id, profile_no, queue_no, user_id, action, status, note, created_at')
+    // id comes along so the admin table has a real React key per row.
+    .select('id, lead_id, profile_no, queue_no, user_id, action, status, note, created_at')
     .order('created_at', { ascending: false })
 
   if (error) throw error
