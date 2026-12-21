@@ -7,12 +7,10 @@ import { supabase } from './supabase'
  */
 
 const LEAD_FIELDS = `
-  id, profile_no, lead_id, queue_no, callable, business_name, city, division,
+  id, profile_no, lead_id, queue_no, callable, business_name, city,
   tier, score, owner_name, owner_role, phone, email, website, rating,
-  reviews_count, social_summary, key_insight, business_snapshot,
-  weakness_short, recommended_service, pitch_short, call_opener,
-  voice_script, warning, outreach_channel, voice_audio_url, voice_path,
-  voice_text_ur, image_url
+  reviews_count, voice_audio_url, voice_path, voice_text_ur, image_url,
+  details
 `
 
 /**

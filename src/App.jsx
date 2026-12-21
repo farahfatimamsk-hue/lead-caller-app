@@ -15,6 +15,8 @@ import AllProfiles from './components/AllProfiles'
 import Login from './components/Login'
 import Welcome from './components/Welcome'
 import NoAccess from './components/NoAccess'
+import ScheduleModal from './components/ScheduleModal'
+import { createSchedule, pendingScheduleCount } from './lib/schedules'
 import { authRedirect } from './lib/authRedirect'
 import ProfileView from './components/ProfileView'
 import Sidebar from './components/Sidebar'
@@ -58,6 +60,29 @@ export default function App() {
   const [modal, setModal] = useState(null)
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState('')
+  const [scheduling, setScheduling] = useState(false)
+  const [savingSchedule, setSavingSchedule] = useState(false)
+  const [scheduleError, setScheduleError] = useState('')
+  // Bumped after a save so the lead's work panel refetches.
+  const [workRefreshKey, setWorkRefreshKey] = useState(0)
+  const [pendingCount, setPendingCount] = useState(0)
+
+  // Only managers get a count back; for a caller the function returns 0.
+  useEffect(() => {
+    if (!canManage) return
+    let live = true
+    const check = () =>
+      pendingScheduleCount()
+        .then((n) => live && setPendingCount(n))
+        .catch(() => {})
+    check()
+    const timer = setInterval(check, 60_000)
+    return () => {
+      live = false
+      clearInterval(timer)
+    }
+  }, [canManage, view, workRefreshKey])
+
   const [speaking, setSpeaking] = useState(false)
   const [loading, setLoading] = useState(true)
   const [justConfirmed, setJustConfirmed] = useState(authRedirect.confirmed)
@@ -331,6 +356,7 @@ export default function App() {
 
   const sidebar = (
     <Sidebar
+      pendingCount={pendingCount}
       view={view}
       onNav={handleNav}
       onSearch={handleSearch}
@@ -385,6 +411,11 @@ export default function App() {
           onPrev={prev}
           onNext={next}
           speaking={speaking}
+          workRefreshKey={workRefreshKey}
+          onSchedule={() => {
+            setScheduleError('')
+            setScheduling(true)
+          }}
         />
       )}
 
@@ -396,6 +427,30 @@ export default function App() {
 
       {/* The key remounts the dialog for every lead and every mode, so a note
           typed for one business can never follow the caller to the next. */}
+      {scheduling && lead && (
+        <ScheduleModal
+          key={`schedule:${lead.lead_id}`}
+          lead={lead}
+          saving={savingSchedule}
+          error={scheduleError}
+          onCancel={() => setScheduling(false)}
+          onSave={async ({ kind, dueAt, note }) => {
+            setSavingSchedule(true)
+            setScheduleError('')
+            try {
+              await createSchedule({ lead, userId: user.id, kind, dueAt, note })
+              setScheduling(false)
+              setWorkRefreshKey((n) => n + 1)
+              setToast('Admin ko bhej diya gaya')
+            } catch (err) {
+              setScheduleError(err.message)
+            } finally {
+              setSavingSchedule(false)
+            }
+          }}
+        />
+      )}
+
       {modal && (
         <ActionModal
           key={modal + ':' + (lead?.lead_id ?? '')}

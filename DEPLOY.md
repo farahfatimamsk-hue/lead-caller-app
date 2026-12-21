@@ -144,3 +144,48 @@ Approve wapas bhi liya ja sakta hai; team ko foran dikhna band ho jayega.
   jawab log kar sakta hai
 - Awaz ki files private bucket mein hain, sirf login ke baad khulti hain
 - `netlify.toml` mein CSP aur baqi security headers mojood hain
+
+---
+
+## Schedules ki email ittila (marzi ki baat)
+
+Jab caller kisi lead par kuch maangta hai, wo foran app mein admin ko nazar aa
+jata hai — sidebar par lal badge aur Schedules tab mein. Email uske upar ek
+izafi cheez hai.
+
+**Ye email sirf aap ki apni team ke inbox mein jati hai. Lead ya prospect ko
+app khud se koi email, message ya WhatsApp kabhi nahi bhejti.**
+
+Function deploy karein:
+
+```
+npx supabase functions deploy notify-schedule
+```
+
+Phir secrets lagayein:
+
+```
+npx supabase secrets set RESEND_API_KEY=re_xxxxx
+npx supabase secrets set NOTIFY_EMAIL=aapka@email.com
+npx supabase secrets set NOTIFY_FROM="Lead Gen <alerts@aapkadomain.com>"
+npx supabase secrets set APP_URL=https://aapki-site.netlify.app
+npx supabase secrets set ALLOWED_ORIGINS=https://aapki-site.netlify.app
+```
+
+`RESEND_API_KEY` [resend.com](https://resend.com) se milti hai — free plan
+mein 3,000 email mahine ke. Apna domain verify karke `NOTIFY_FROM` usi ka
+rakhein.
+
+Agar `RESEND_API_KEY` ya `NOTIFY_EMAIL` na lagayein, to function chup-chaap
+kuch nahi karta — schedule phir bhi save hota hai aur app mein dikhta hai.
+
+## Nayi tables
+
+`details_schedules_files.sql` aur `storage_lead_files.sql` apply ho chuki hain.
+Agar kabhi naye project par chalani hon, to isi tarteeb se:
+
+1. `roles_and_approval.sql`
+2. `details_schedules_files.sql`
+3. `storage_lead_files.sql`
+
+Lead ki tafseel ka format `DETAILS-FORMAT.md` mein hai.

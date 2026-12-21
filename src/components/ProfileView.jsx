@@ -1,4 +1,6 @@
 import { BusinessAvatar, Pill, TierBadge } from './Badges'
+import LeadDetails from './LeadDetails'
+import LeadWorkPanel from './LeadWorkPanel'
 
 function Line({ icon, children }) {
   if (!children) return null
@@ -36,14 +38,6 @@ function Section({ title, tone = 'lav', children }) {
   )
 }
 
-const SOCIAL_ICONS = [
-  { key: 'instagram', label: 'Ig', match: /instagram/i },
-  { key: 'facebook', label: 'f', match: /facebook/i },
-  { key: 'linkedin', label: 'in', match: /linkedin/i },
-  { key: 'twitter', label: 'X', match: /twitter|x\.com/i },
-  { key: 'youtube', label: 'Yt', match: /youtube/i },
-]
-
 export default function ProfileView({
   lead,
   position,
@@ -55,11 +49,11 @@ export default function ProfileView({
   onPrev,
   onNext,
   speaking,
+  onSchedule,
+  workRefreshKey,
 }) {
   if (!lead) return null
 
-  const social = lead.social_summary || ''
-  const activeSocials = SOCIAL_ICONS.filter((s) => s.match.test(social))
 
   return (
     <>
@@ -83,12 +77,6 @@ export default function ProfileView({
         </div>
       </div>
 
-      {/* warning strip */}
-      {lead.warning && (
-        <div className="mt-[18px] rounded-[18px] border-l-[6px] border-[#e4572e] bg-[#fff1ec] px-5 py-4 text-[15px] font-semibold text-[#8c2d12]">
-          ⚠️ {lead.warning}
-        </div>
-      )}
 
       {/* hero card */}
       <div className="card-soft mt-[18px] p-[26px]">
@@ -151,31 +139,7 @@ export default function ProfileView({
                 : null}
             </Line>
 
-            {activeSocials.length > 0 && (
-              <div className="mt-3.5 flex justify-center gap-2.5 md:justify-start">
-                {activeSocials.map((s) => (
-                  <span
-                    key={s.key}
-                    title={s.key}
-                    className="bg-brand-600 flex h-[38px] w-[38px] items-center justify-center rounded-full text-[13px] font-black text-white"
-                  >
-                    {s.label}
-                  </span>
-                ))}
-              </div>
-            )}
 
-            {social && (
-              <p className="text-ink-soft mt-3 text-[14px] leading-relaxed">
-                {social}
-              </p>
-            )}
-
-            {lead.outreach_channel && (
-              <div className="mt-3">
-                <Pill tone="muted">Channel: {lead.outreach_channel}</Pill>
-              </div>
-            )}
           </div>
         </div>
 
@@ -224,59 +188,13 @@ export default function ProfileView({
         </div>
       </div>
 
-      {/* detail grid */}
-      <div className="mt-[18px] grid gap-[18px] lg:grid-cols-[1.55fr_1fr]">
-        <Section title="Business Snapshot" tone="lav">
-          <div className="grid gap-3 border-l-[3px] border-brand-300 pl-[18px]">
-            {lead.key_insight && (
-              <div className="timeline-item relative rounded-[18px] bg-white p-[15px]">
-                <div className="text-ink mb-1 text-[13px] font-extrabold tracking-wide uppercase">
-                  Key Insight
-                </div>
-                <p>{lead.key_insight}</p>
-              </div>
-            )}
-            {lead.business_snapshot && (
-              <div className="timeline-item relative rounded-[18px] bg-white p-[15px]">
-                <div className="text-ink mb-1 text-[13px] font-extrabold tracking-wide uppercase">
-                  Snapshot
-                </div>
-                <p>{lead.business_snapshot}</p>
-              </div>
-            )}
-            {lead.weakness_short && (
-              <div className="timeline-item relative rounded-[18px] bg-white p-[15px]">
-                <div className="text-ink mb-1 text-[13px] font-extrabold tracking-wide uppercase">
-                  Weakness
-                </div>
-                <p>{lead.weakness_short}</p>
-              </div>
-            )}
-          </div>
-        </Section>
+      <LeadWorkPanel
+        lead={lead}
+        refreshKey={workRefreshKey}
+        onSchedule={onSchedule}
+      />
 
-        <Section title="Pitch" tone="purple">
-          {lead.recommended_service && (
-            <div className="mb-2.5 inline-flex rounded-full bg-white/20 px-3 py-1.5 text-[12px] font-extrabold text-white">
-              {lead.recommended_service.replace(/_/g, ' ')}
-            </div>
-          )}
-          <p>{lead.pitch_short}</p>
-        </Section>
-
-        <Section title="Call Opener" tone="pink">
-          <p>{lead.call_opener}</p>
-        </Section>
-
-        <Section title="Voice Script" tone="mint">
-          <p>{lead.voice_script}</p>
-          {lead.voice_audio_url && (
-            <audio controls src={lead.voice_audio_url} className="mt-3 w-full">
-              <track kind="captions" />
-            </audio>
-          )}
-        </Section>
-      </div>
+      <LeadDetails details={lead.details} />
 
       {response?.note && (
         <div className="card-soft mt-[18px] p-5">

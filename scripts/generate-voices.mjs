@@ -17,6 +17,27 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import pg from 'pg'
+
+/**
+ * The research columns now live in the local master backup rather than in
+ * Supabase, which only keeps what the app displays. Read them from there so
+ * a brief still has something to say.
+ */
+const MASTER = (() => {
+  const file = path.resolve('..', 'master-backup', 'leads-master.json')
+  if (!fs.existsSync(file)) {
+    console.warn('master-backup/leads-master.json missing — run scripts/backup-master.mjs')
+    return new Map()
+  }
+  const rows = JSON.parse(fs.readFileSync(file, 'utf8'))
+  return new Map(rows.map((r) => [r.lead_id, r]))
+})()
+
+/** Merge the queue row with whatever the master copy knows about it. */
+function withResearch(lead) {
+  const extra = MASTER.get(lead.lead_id)
+  return extra ? { ...extra, ...lead } : lead
+}
 import { buildUrduBrief } from './urdu-brief.mjs'
 
 function readEnvFile(file) {
@@ -122,9 +143,8 @@ try {
 
   const where = ALL ? 'callable' : 'callable and released'
   const sql =
-    `select queue_no, lead_id, business_name, city, owner_name, owner_role,
-            tier, score, recommended_service, key_insight, rating,
-            reviews_count, business_snapshot
+    `select queue_no, lead_id, business_name, city, owner_name, rating,
+            reviews_count
      from public.leads where ${where} order by queue_no` +
     (LIMIT ? ' limit ' + LIMIT : '')
 
@@ -144,7 +164,7 @@ try {
       continue
     }
 
-    const text = buildUrduBrief(lead)
+    const text = buildUrduBrief(withResearch(lead))
 
     try {
       let clip = await speak(text, lead.lead_id, 1234)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   fetchAdminStats,
   fetchAllResponses,
@@ -7,6 +7,8 @@ import {
 } from '../lib/data'
 import { useAuth } from '../lib/AuthContext'
 import LeadsApproval from './LeadsApproval'
+import SchedulesView from './SchedulesView'
+import { exportCalledLeads, pendingScheduleCount } from '../lib/schedules'
 import TeamView from './TeamView'
 
 function Stat({ label, value, tone = 'lav' }) {
@@ -28,9 +30,15 @@ function Stat({ label, value, tone = 'lav' }) {
 export default function AdminView() {
   const { isAdmin } = useAuth()
   const [tab, setTab] = useState('dashboard')
+  const [pending, setPending] = useState(0)
+
+  useEffect(() => {
+    pendingScheduleCount().then(setPending).catch(() => {})
+  }, [tab])
 
   const tabs = [
     { key: 'dashboard', label: 'Dashboard' },
+    { key: 'schedules', label: 'Schedules', badge: pending },
     { key: 'leads', label: 'Leads approve' },
     ...(isAdmin ? [{ key: 'team', label: 'Team' }] : []),
   ]
@@ -48,11 +56,17 @@ export default function AdminView() {
             }`}
           >
             {t.label}
+            {t.badge > 0 && (
+              <span className="ml-2 rounded-full bg-[#e4572e] px-2 py-0.5 text-[11px] text-white">
+                {t.badge}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
       {tab === 'dashboard' && <Dashboard />}
+      {tab === 'schedules' && <SchedulesView />}
       {tab === 'leads' && <LeadsApproval />}
       {tab === 'team' && isAdmin && <TeamView />}
     </div>
@@ -79,6 +93,23 @@ function Dashboard() {
       active = false
     }
   }, [])
+
+  async function exportJson() {
+    try {
+      const payload = await exportCalledLeads()
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `called-leads-${new Date().toISOString().slice(0, 10)}.json`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
 
   function exportCsv() {
     const blob = new Blob([responsesToCsv(responses)], {
@@ -108,14 +139,24 @@ function Dashboard() {
               Poori team ka kaam ek nazar mein.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={responses.length === 0}
-            className="card-soft rounded-[14px] px-5 py-2.5 text-[14px] font-bold disabled:opacity-50"
-          >
-            Responses CSV
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={exportJson}
+              disabled={responses.length === 0}
+              className="bg-brand-600 rounded-[14px] px-5 py-2.5 text-[14px] font-bold text-white disabled:opacity-50"
+            >
+              Called leads JSON
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={responses.length === 0}
+              className="card-soft rounded-[14px] px-5 py-2.5 text-[14px] font-bold disabled:opacity-50"
+            >
+              Responses CSV
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

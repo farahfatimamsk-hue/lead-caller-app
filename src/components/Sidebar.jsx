@@ -18,6 +18,7 @@ export default function Sidebar({
   doneCount,
   totalCount,
   isAdmin,
+  pendingCount = 0,
   speaking,
   open,
   onClose,
@@ -98,6 +99,11 @@ export default function Sidebar({
                 📊
               </span>
               Admin
+              {pendingCount > 0 && (
+                <span className="ml-auto rounded-full bg-[#e4572e] px-2 py-0.5 text-[11px] font-bold text-white">
+                  {pendingCount}
+                </span>
+              )}
             </button>
           )}
         </nav>
