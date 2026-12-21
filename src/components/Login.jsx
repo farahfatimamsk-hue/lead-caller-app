@@ -2,75 +2,30 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { authRedirect } from '../lib/authRedirect'
 
-/** Where Supabase should send people after they click the email link. */
-export const redirectTo = window.location.origin + import.meta.env.BASE_URL
-
+/**
+ * Sign in only. Accounts are made by an admin, who hands the person their
+ * email and password — there is no way to create one from here, because the
+ * list behind it is business owners' names and phone numbers.
+ */
 export default function Login() {
-  const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(authRedirect.error ?? '')
-  const [notice, setNotice] = useState('')
-
-  // An expired or already-used link is the one failure people actually hit,
-  // so offer the way out right next to the message instead of making them
-  // start over.
-  const [canResend, setCanResend] = useState(Boolean(authRedirect.error))
 
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    setNotice('')
-
     try {
-      if (mode === 'signin') {
-        const { error: err } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        })
-        if (err) throw err
-      } else {
-        const { data, error: err } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: redirectTo },
-        })
-        if (err) throw err
-        if (!data.session) {
-          setNotice(
-            'Account ban gaya. Apna email kholein aur confirm wale link par click karein.',
-          )
-          setCanResend(true)
-        }
-      }
-    } catch (err) {
-      setError(err.message)
-      if (/confirm/i.test(err.message)) setCanResend(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function resend() {
-    if (!email) {
-      setError('Pehle apna email likhein, phir naya link mangwayein.')
-      return
-    }
-    setBusy(true)
-    setError('')
-    setNotice('')
-    try {
-      const { error: err } = await supabase.auth.resend({
-        type: 'signup',
-        email,
-        options: { emailRedirectTo: redirectTo },
-      })
+      const { error: err } = await supabase.auth.signInWithPassword({ email, password })
       if (err) throw err
-      setNotice('Naya link bhej diya gaya hai. Apna email dekhiye.')
     } catch (err) {
-      setError(err.message)
+      setError(
+        /invalid login/i.test(err.message)
+          ? 'Email ya password gharat hai. Dobara dekh lijiye.'
+          : err.message,
+      )
     } finally {
       setBusy(false)
     }
@@ -86,8 +41,8 @@ export default function Login() {
           Calling App
         </h1>
         <p className="text-ink-soft mt-3 text-[14px]">
-          This list holds business owners&rsquo; names and phone numbers. Sign in
-          to continue.
+          Is list mein business owners ke naam aur phone numbers hain. Andar
+          aane ke liye sign in karein.
         </p>
 
         <form onSubmit={submit} className="mt-5">
@@ -108,12 +63,9 @@ export default function Login() {
             <input
               type="password"
               required
-              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoComplete={
-                mode === 'signin' ? 'current-password' : 'new-password'
-              }
+              autoComplete="current-password"
               className="border-brand-300 mt-2 w-full rounded-[13px] border px-3 py-3 text-[15px] outline-none"
             />
           </label>
@@ -123,45 +75,20 @@ export default function Login() {
               {error}
             </p>
           )}
-          {notice && (
-            <p className="mt-3 rounded-xl bg-[#e9fbf4] px-3 py-2 text-[14px] font-semibold text-[#14694c]">
-              {notice}
-            </p>
-          )}
 
           <button
             type="submit"
             disabled={busy}
             className="bg-brand-600 mt-4 w-full rounded-[16px] px-4 py-3.5 font-black text-white disabled:opacity-50"
           >
-            {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+            {busy ? 'Ek lamha…' : 'Sign in'}
           </button>
         </form>
 
-        {canResend && (
-          <button
-            type="button"
-            onClick={resend}
-            disabled={busy}
-            className="text-brand-600 mt-3 w-full text-[14px] font-bold disabled:opacity-50"
-          >
-            Naya confirm link bhejein
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => {
-            setMode(mode === 'signin' ? 'signup' : 'signin')
-            setError('')
-            setNotice('')
-          }}
-          className="text-brand-600 mt-4 w-full text-[14px] font-bold"
-        >
-          {mode === 'signin'
-            ? 'No account yet? Create one'
-            : 'Already have an account? Sign in'}
-        </button>
+        <p className="text-ink-soft mt-5 border-t border-[#e9e7f6] pt-4 text-center text-[13px]">
+          Account apne admin se milta hai. Password bhool gaye hain to unhein
+          kahiye, wo naya bana denge.
+        </p>
       </div>
     </div>
   )

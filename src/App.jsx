@@ -14,6 +14,7 @@ import AdminView from './components/AdminView'
 import AllProfiles from './components/AllProfiles'
 import Login from './components/Login'
 import Welcome from './components/Welcome'
+import NoAccess from './components/NoAccess'
 import { authRedirect } from './lib/authRedirect'
 import ProfileView from './components/ProfileView'
 import Sidebar from './components/Sidebar'
@@ -46,7 +47,7 @@ function Centered({ children }) {
 }
 
 export default function App() {
-  const { user, isAdmin, loading: authLoading, signOut } = useAuth()
+  const { user, canManage, isActive, loading: authLoading, signOut } = useAuth()
 
   const [view, setView] = useState('current')
   const [queueNos, setQueueNos] = useState([])
@@ -295,6 +296,10 @@ export default function App() {
 
   if (!user) return <Login />
 
+  // An account that is switched off, or that an admin has not set up yet,
+  // gets told so instead of an empty queue it cannot explain.
+  if (!isActive) return <NoAccess />
+
   // Straight off the confirm link: say so before dropping them into the queue.
   if (justConfirmed) {
     return <Welcome email={user.email} onStart={() => setJustConfirmed(false)} />
@@ -331,7 +336,7 @@ export default function App() {
       onSearch={handleSearch}
       doneCount={doneCount}
       totalCount={queueNos.length}
-      isAdmin={isAdmin}
+      isAdmin={canManage}
       speaking={speaking}
       open={menuOpen}
       onClose={() => setMenuOpen(false)}
@@ -387,7 +392,7 @@ export default function App() {
         <AllProfiles leads={allLeads} responses={responses} onOpen={goTo} />
       )}
 
-      {view === 'admin' && isAdmin && <AdminView />}
+      {view === 'admin' && canManage && <AdminView />}
 
       {/* The key remounts the dialog for every lead and every mode, so a note
           typed for one business can never follow the caller to the next. */}

@@ -1,0 +1,244 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  approveLeads,
+  fetchLeadsForApproval,
+  releaseNextBatch,
+  unapproveLeads,
+} from '../lib/data'
+
+const FILTERS = [
+  { key: 'all', label: 'Sab' },
+  { key: 'locked', label: 'Band' },
+  { key: 'released', label: 'Khuli' },
+]
+
+/**
+ * Nothing reaches a caller until it is approved here. Leads can go out in a
+ * batch of the next N, or picked one by one when only certain ones are ready.
+ */
+export default function LeadsApproval() {
+  const [leads, setLeads] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [filter, setFilter] = useState('locked')
+  const [term, setTerm] = useState('')
+  const [picked, setPicked] = useState(() => new Set())
+  const [batchSize, setBatchSize] = useState(50)
+
+  const refresh = useCallback(async () => {
+    setError('')
+    try {
+      setLeads(await fetchLeadsForApproval())
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  const counts = useMemo(
+    () => ({
+      total: leads.length,
+      released: leads.filter((l) => l.released).length,
+      locked: leads.filter((l) => !l.released).length,
+    }),
+    [leads],
+  )
+
+  const shown = useMemo(() => {
+    const needle = term.trim().toLowerCase()
+    return leads.filter((l) => {
+      if (filter === 'locked' && l.released) return false
+      if (filter === 'released' && !l.released) return false
+      if (!needle) return true
+      return (
+        String(l.queue_no) === needle ||
+        (l.business_name ?? '').toLowerCase().includes(needle) ||
+        (l.city ?? '').toLowerCase().includes(needle) ||
+        (l.lead_id ?? '').toLowerCase().includes(needle)
+      )
+    })
+  }, [leads, filter, term])
+
+  async function run(fn) {
+    setBusy(true)
+    setError('')
+    try {
+      await fn()
+      setPicked(new Set())
+      await refresh()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function toggle(queueNo) {
+    setPicked((prev) => {
+      const next = new Set(prev)
+      if (next.has(queueNo)) next.delete(queueNo)
+      else next.add(queueNo)
+      return next
+    })
+  }
+
+  const pickedList = [...picked]
+  const pickedLocked = pickedList.filter(
+    (q) => !leads.find((l) => l.queue_no === q)?.released,
+  ).length
+
+  return (
+    <div className="space-y-5">
+      <div className="card-soft p-6">
+        <h2 className="text-[20px] font-extrabold">Leads approve karein</h2>
+        <p className="text-ink-soft mt-1 text-[14px]">
+          Sirf approve ki hui leads team ko nazar aati hain. Baqi band rehti
+          hain.
+        </p>
+
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <Tile label="Khuli" value={counts.released} tone="bg-[#eaf7f0] text-[#15704f]" />
+          <Tile label="Band" value={counts.locked} tone="bg-[#fff6e6] text-[#8a5a00]" />
+          <Tile label="Kul" value={counts.total} tone="bg-[#efe9ff] text-[#5a44b8]" />
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="text-[14px] font-bold">Agli</span>
+          <input
+            type="number"
+            min={1}
+            value={batchSize}
+            onChange={(e) => setBatchSize(e.target.value)}
+            className="border-brand-300 w-20 rounded-[10px] border px-2 py-2 text-[14px]"
+          />
+          <span className="text-[14px] font-bold">leads kholein</span>
+          <button
+            type="button"
+            disabled={busy || counts.locked === 0}
+            onClick={() => run(() => releaseNextBatch(Number(batchSize)))}
+            className="bg-brand-600 rounded-[12px] px-5 py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+          >
+            Kholein
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <p className="rounded-xl bg-[#fff1ec] px-4 py-3 text-[14px] font-semibold text-[#8c2d12]">
+          {error}
+        </p>
+      )}
+
+      <div className="card-soft p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setFilter(f.key)}
+              className={`rounded-full px-4 py-2 text-[13px] font-bold ${
+                filter === f.key ? 'bg-brand-600 text-white' : 'bg-app-bg'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+
+          <input
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Naam, shehar ya number"
+            className="border-brand-300 ml-auto w-full max-w-[240px] rounded-[12px] border px-3 py-2 text-[14px]"
+          />
+        </div>
+
+        {picked.size > 0 && (
+          <div className="bg-app-bg mt-4 flex flex-wrap items-center gap-2 rounded-[14px] p-3">
+            <span className="text-[14px] font-bold">{picked.size} chuni hui</span>
+            <button
+              type="button"
+              disabled={busy || pickedLocked === 0}
+              onClick={() => run(() => approveLeads(pickedList))}
+              className="rounded-[10px] bg-[#15704f] px-4 py-2 text-[13px] font-bold text-white disabled:opacity-50"
+            >
+              Approve karein
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(() => unapproveLeads(pickedList))}
+              className="rounded-[10px] bg-[#8c2d12] px-4 py-2 text-[13px] font-bold text-white disabled:opacity-50"
+            >
+              Wapas band karein
+            </button>
+            <button
+              type="button"
+              onClick={() => setPicked(new Set())}
+              className="rounded-[10px] bg-white px-4 py-2 text-[13px] font-bold"
+            >
+              Chunao hatayein
+            </button>
+          </div>
+        )}
+
+        {loading ? (
+          <p className="text-ink-soft mt-4 text-[14px]">Aa rahi hain…</p>
+        ) : (
+          <>
+            <p className="text-ink-soft mt-4 text-[13px]">
+              {shown.length} dikh rahi hain
+            </p>
+            <div className="mt-2 max-h-[520px] space-y-1.5 overflow-y-auto pr-1">
+              {shown.map((l) => (
+                <label
+                  key={l.queue_no}
+                  className="bg-app-bg flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5"
+                >
+                  <input
+                    type="checkbox"
+                    checked={picked.has(l.queue_no)}
+                    onChange={() => toggle(l.queue_no)}
+                    className="h-4 w-4 flex-none"
+                  />
+                  <span className="text-ink-soft w-10 flex-none text-[13px] font-bold">
+                    #{l.queue_no}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+                    {l.business_name}
+                  </span>
+                  <span className="text-ink-soft hidden flex-none text-[13px] sm:block">
+                    {l.city}
+                  </span>
+                  <span
+                    className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      l.released
+                        ? 'bg-[#eaf7f0] text-[#15704f]'
+                        : 'bg-[#fff6e6] text-[#8a5a00]'
+                    }`}
+                  >
+                    {l.released ? 'khuli' : 'band'}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Tile({ label, value, tone }) {
+  return (
+    <div className={`rounded-[16px] p-4 ${tone}`}>
+      <div className="text-[13px] font-bold opacity-80">{label}</div>
+      <div className="text-[26px] font-extrabold">{value}</div>
+    </div>
+  )
+}

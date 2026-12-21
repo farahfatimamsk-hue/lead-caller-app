@@ -45,7 +45,7 @@ export async function fetchQueueNumbers() {
 }
 
 /** Admin only: open up the next n leads for the team. Returns how many. */
-export async function releaseNextBatch(n = 100) {
+export async function releaseNextBatch(n = 50) {
   const { data, error } = await supabase.rpc('release_next_batch', { n })
   if (error) throw error
   return data
@@ -156,4 +156,38 @@ export function responsesToCsv(rows) {
   }
   return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))]
     .join('\n')
+}
+
+/* ------------------------------------------------------------ approval ---
+ * Only leads a manager has approved reach the callers. These wrap the
+ * database functions that enforce that, so the rule lives in one place.
+ */
+
+/** Every callable lead with its approval state. Managers and admins only. */
+export async function fetchLeadsForApproval() {
+  const { data, error } = await supabase
+    .from('leads')
+    .select('queue_no, lead_id, business_name, city, tier, score, released, image_url')
+    .eq('callable', true)
+    .order('queue_no')
+  if (error) throw error
+  return data ?? []
+}
+
+export async function approveLeads(queueNos) {
+  const { data, error } = await supabase.rpc('approve_leads', { queue_nos: queueNos })
+  if (error) throw error
+  return data
+}
+
+export async function unapproveLeads(queueNos) {
+  const { data, error } = await supabase.rpc('unapprove_leads', { queue_nos: queueNos })
+  if (error) throw error
+  return data
+}
+
+export async function fetchTeamProgress() {
+  const { data, error } = await supabase.rpc('team_progress')
+  if (error) throw error
+  return data ?? []
 }

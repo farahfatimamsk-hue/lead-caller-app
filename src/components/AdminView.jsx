@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import {
   fetchAdminStats,
   fetchAllResponses,
-  releaseNextBatch,
+  fetchTeamProgress,
   responsesToCsv,
 } from '../lib/data'
+import { useAuth } from '../lib/AuthContext'
+import LeadsApproval from './LeadsApproval'
+import TeamView from './TeamView'
 
 function Stat({ label, value, tone = 'lav' }) {
   const tones = {
@@ -21,54 +24,61 @@ function Stat({ label, value, tone = 'lav' }) {
   )
 }
 
+/** Managers get the floor; only admins see the Team tab. */
 export default function AdminView() {
+  const { isAdmin } = useAuth()
+  const [tab, setTab] = useState('dashboard')
+
+  const tabs = [
+    { key: 'dashboard', label: 'Dashboard' },
+    { key: 'leads', label: 'Leads approve' },
+    ...(isAdmin ? [{ key: 'team', label: 'Team' }] : []),
+  ]
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={`rounded-full px-5 py-2.5 text-[14px] font-bold ${
+              tab === t.key ? 'bg-brand-600 text-white' : 'card-soft'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'dashboard' && <Dashboard />}
+      {tab === 'leads' && <LeadsApproval />}
+      {tab === 'team' && isAdmin && <TeamView />}
+    </div>
+  )
+}
+
+function Dashboard() {
   const [stats, setStats] = useState(null)
+  const [team, setTeam] = useState([])
   const [responses, setResponses] = useState([])
   const [error, setError] = useState('')
-  const [releasing, setReleasing] = useState(false)
-  const [notice, setNotice] = useState('')
-
-  function load() {
-    return Promise.all([fetchAdminStats(), fetchAllResponses()]).then(
-      ([s, r]) => {
-        setStats(s)
-        setResponses(r)
-      },
-    )
-  }
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchAdminStats(), fetchAllResponses()])
-      .then(([s, r]) => {
+    Promise.all([fetchAdminStats(), fetchTeamProgress(), fetchAllResponses()])
+      .then(([s, t, r]) => {
         if (!active) return
         setStats(s)
+        setTeam(t)
         setResponses(r)
       })
-      .catch((e) => active && setError(e.message))
+      .catch((err) => active && setError(err.message))
     return () => {
       active = false
     }
   }, [])
-
-  async function release() {
-    setReleasing(true)
-    setError('')
-    setNotice('')
-    try {
-      const n = await releaseNextBatch(100)
-      await load()
-      setNotice(
-        n > 0
-          ? `${n} aur leads team ke liye khul gayin. Unhe apni list refresh karni hogi.`
-          : 'Koi lead baqi nahi — sab pehle hi release ho chuki hain.',
-      )
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setReleasing(false)
-    }
-  }
 
   function exportCsv() {
     const blob = new Blob([responsesToCsv(responses)], {
@@ -77,94 +87,124 @@ export default function AdminView() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `responses_${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `responses-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }
 
   return (
-    <>
-      <div className="card-soft flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-5 py-4">
-        <div>
-          <h2 className="text-[22px] font-extrabold">Admin</h2>
-          <div className="text-ink-soft text-[13px]">
-            Team progress across every assigned slice
+    <div className="space-y-5">
+      {error && (
+        <p className="rounded-xl bg-[#fff1ec] px-4 py-3 text-[14px] font-semibold text-[#8c2d12]">
+          {error}
+        </p>
+      )}
+
+      <div className="card-soft p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[20px] font-extrabold">Dashboard</h2>
+            <p className="text-ink-soft text-[14px]">
+              Poori team ka kaam ek nazar mein.
+            </p>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={release}
-            disabled={releasing || stats?.total_locked === 0}
-            className="bg-go rounded-[14px] px-4 py-2.5 font-extrabold text-white disabled:opacity-40"
-          >
-            {releasing ? 'Releasing…' : 'Release next 100'}
-          </button>
           <button
             type="button"
             onClick={exportCsv}
-            disabled={!responses.length}
-            className="bg-brand-600 rounded-[14px] px-4 py-2.5 font-extrabold text-white disabled:opacity-40"
+            disabled={responses.length === 0}
+            className="card-soft rounded-[14px] px-5 py-2.5 text-[14px] font-bold disabled:opacity-50"
           >
-            Export responses CSV
+            Responses CSV
           </button>
         </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Team ke liye khuli" value={stats?.total_released} tone="mint" />
+          <Stat label="Abhi band" value={stats?.total_locked} tone="cream" />
+          <Stat label="Callable kul" value={stats?.total_callable} />
+          <Stat label="Nikali hui" value={stats?.total_excluded} tone="pink" />
+
+          <Stat label="Done" value={stats?.total_done} tone="mint" />
+          <Stat label="Skipped" value={stats?.total_skipped} tone="pink" />
+          <Stat label="Interested" value={stats?.total_interested} />
+          <Stat label="Meetings" value={stats?.total_meetings} tone="cream" />
+
+          <Stat label="Tasveer wali" value={stats?.total_with_image} />
+          <Stat label="Urdu awaz wali" value={stats?.total_with_voice} />
+          <Stat label="Chalu members" value={stats?.team_active} tone="mint" />
+          <Stat label="Band members" value={stats?.team_disabled} tone="pink" />
+        </div>
       </div>
 
-      {error && (
-        <div className="mt-[18px] rounded-[18px] bg-[#fff1ec] px-5 py-4 font-semibold text-[#8c2d12]">
-          {error}
-        </div>
-      )}
-
-      {notice && (
-        <div className="mt-[18px] rounded-[18px] bg-[#e9fbf4] px-5 py-4 font-semibold text-[#14694c]">
-          {notice}
-        </div>
-      )}
-
-      <div className="mt-[18px] grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
-        <Stat label="Team ke liye khuli hain" value={stats?.total_released} tone="mint" />
-        <Stat label="Abhi band hain" value={stats?.total_locked} tone="cream" />
-        <Stat label="Callable profiles" value={stats?.total_callable} tone="lav" />
-        <Stat label="Excluded (reject / hold)" value={stats?.total_excluded} tone="cream" />
-        <Stat label="Done" value={stats?.done_count} tone="mint" />
-        <Stat label="Skipped" value={stats?.skip_count} tone="pink" />
-        <Stat label="Interested" value={stats?.interested} tone="mint" />
-        <Stat label="Meetings booked" value={stats?.meeting_booked} tone="lav" />
-      </div>
-
-      <div className="card-soft mt-[18px] p-5">
-        <h3 className="mb-3 text-[18px] font-extrabold">
-          Recent responses ({responses.length})
-        </h3>
-        {responses.length === 0 ? (
-          <p className="text-ink-soft">No calls logged yet.</p>
+      <div className="card-soft p-6">
+        <h2 className="text-[20px] font-extrabold">Har member ka kaam</h2>
+        {team.length === 0 ? (
+          <p className="text-ink-soft mt-3 text-[14px]">Abhi koi member nahi.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[14px]">
-              <thead className="text-ink-soft text-[12px] uppercase">
+              <thead className="text-ink-soft text-[13px]">
                 <tr>
-                  <th className="py-2 pr-3">Lead</th>
-                  <th className="py-2 pr-3">#</th>
-                  <th className="py-2 pr-3">Action</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3">Note</th>
-                  <th className="py-2">When</th>
+                  <th className="pb-2 font-bold">Member</th>
+                  <th className="pb-2 font-bold">Role</th>
+                  <th className="pb-2 font-bold">Leads</th>
+                  <th className="pb-2 font-bold">Done</th>
+                  <th className="pb-2 font-bold">Skip</th>
+                  <th className="pb-2 font-bold">Interested</th>
+                  <th className="pb-2 font-bold">Meetings</th>
                 </tr>
               </thead>
               <tbody>
-                {responses.slice(0, 50).map((r, i) => (
-                  <tr key={`${r.lead_id}-${i}`} className="border-brand-300 border-t">
-                    <td className="py-2 pr-3 font-bold">{r.lead_id}</td>
-                    <td className="py-2 pr-3">{r.queue_no}</td>
-                    <td className="py-2 pr-3">{r.action}</td>
-                    <td className="py-2 pr-3">{r.status}</td>
-                    <td className="text-ink-soft max-w-[280px] truncate py-2 pr-3">
-                      {r.note}
+                {team.map((m) => (
+                  <tr key={m.user_id} className="border-t border-[#eceaf8]">
+                    <td className="py-2.5">
+                      <div className="font-semibold">{m.full_name || m.email}</div>
+                      {!m.active && (
+                        <span className="text-[12px] font-bold text-[#8c2d12]">band</span>
+                      )}
                     </td>
-                    <td className="text-ink-soft py-2 whitespace-nowrap">
-                      {new Date(r.created_at).toLocaleString()}
+                    <td className="py-2.5">{m.role}</td>
+                    <td className="py-2.5">
+                      {m.queue_start ? `#${m.queue_start}–${m.queue_end}` : '—'}
+                      <span className="text-ink-soft"> ({m.assigned})</span>
+                    </td>
+                    <td className="py-2.5 font-bold">{m.done}</td>
+                    <td className="py-2.5">{m.skipped}</td>
+                    <td className="py-2.5">{m.interested}</td>
+                    <td className="py-2.5 font-bold">{m.meetings}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="card-soft p-6">
+        <h2 className="text-[20px] font-extrabold">
+          Haal ke jawabat ({responses.length})
+        </h2>
+        {responses.length === 0 ? (
+          <p className="text-ink-soft mt-3 text-[14px]">Abhi koi call log nahi hui.</p>
+        ) : (
+          <div className="mt-4 max-h-[360px] overflow-y-auto">
+            <table className="w-full min-w-[560px] text-left text-[14px]">
+              <thead className="text-ink-soft text-[13px]">
+                <tr>
+                  <th className="pb-2 font-bold">Lead</th>
+                  <th className="pb-2 font-bold">Action</th>
+                  <th className="pb-2 font-bold">Status</th>
+                  <th className="pb-2 font-bold">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {responses.slice(0, 50).map((r) => (
+                  <tr key={r.id} className="border-t border-[#eceaf8]">
+                    <td className="py-2.5 font-semibold">#{r.queue_no}</td>
+                    <td className="py-2.5">{r.action}</td>
+                    <td className="py-2.5">{r.status}</td>
+                    <td className="text-ink-soft max-w-[260px] truncate py-2.5">
+                      {r.note || '—'}
                     </td>
                   </tr>
                 ))}
@@ -173,6 +213,6 @@ export default function AdminView() {
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

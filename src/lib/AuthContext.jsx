@@ -5,8 +5,9 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
-  const [role, setRole] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [roleLoading, setRoleLoading] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -38,33 +39,46 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!session?.user) {
-      setRole(null)
+      setProfile(null)
       return
     }
     let active = true
+    setRoleLoading(true)
+
     supabase
       .from('user_roles')
-      .select('role')
+      .select('role, active, full_name, email')
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (active) setRole(data?.role ?? 'caller')
+        if (!active) return
+        setProfile(data ?? { role: 'caller', active: false })
+        setRoleLoading(false)
       })
+
     return () => {
       active = false
     }
   }, [session])
 
+  const role = profile?.role ?? null
+  // No row means an account nobody has set up yet. Treat that as switched off
+  // rather than letting it fall through to a caller's view of the queue.
+  const isActive = profile?.active === true
+
   const value = useMemo(
     () => ({
       session,
       user: session?.user ?? null,
+      profile,
       role,
-      isAdmin: role === 'admin',
-      loading,
+      isActive,
+      isAdmin: role === 'admin' && isActive,
+      canManage: (role === 'admin' || role === 'manager') && isActive,
+      loading: loading || roleLoading,
       signOut: () => supabase.auth.signOut(),
     }),
-    [session, role, loading],
+    [session, profile, role, isActive, loading, roleLoading],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

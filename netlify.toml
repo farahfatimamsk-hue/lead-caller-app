@@ -1,0 +1,47 @@
+# Netlify build. The Supabase URL and anon key come from the site's own
+# environment variables — never from a file in the repository.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# A single-page app: every path has to reach index.html, or a refresh on any
+# screen but the first returns 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # Scripts may only come from this site. Images are also allowed from
+    # Google, because the business photos are hotlinked from the Maps scrape.
+    # 'unsafe-inline' for styles is needed by React's style attributes.
+    Content-Security-Policy = """
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' 'unsafe-inline';
+      img-src 'self' data: blob: https://*.googleusercontent.com https://streetviewpixels-pa.googleapis.com https://*.supabase.co;
+      media-src 'self' blob: https://*.supabase.co;
+      connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+      font-src 'self' data:;
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      frame-ancestors 'none'
+      """
+
+# The hashed build assets never change under the same name.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
