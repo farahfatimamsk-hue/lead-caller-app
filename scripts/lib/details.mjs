@@ -7,21 +7,40 @@
  */
 
 const PLACEHOLDER = /^(none|nil|null|n\/a|na|-|--|not_found|not found|unknown|tbd)$/i
+/**
+ * The research files write `not_found` where a fact could not be confirmed.
+ * On its own that means the field is empty; inside a sentence ("size
+ * not_found") it is a scraper token the caller should not be reading.
+ */
+const tidy = (s) =>
+  s
+    .replace(/\bnot[_ ]found\b/gi, 'not known')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+
 const clean = (v) => {
   const s = (v ?? '').toString().trim()
-  return !s || PLACEHOLDER.test(s) ? null : s
+  if (!s || PLACEHOLDER.test(s)) return null
+  return tidy(s) || null
 }
 
 /** "a; b | Staff: x | Since: 1978" reads better as separate lines. */
 function splitSnapshot(snapshot) {
   const blocks = []
   for (const part of snapshot.split('|').map((s) => s.trim()).filter(Boolean)) {
-    const m = part.match(/^([A-Za-z][\w\s/]{1,24}):\s*(.+)$/)
-    if (m && clean(m[2])) {
-      blocks.push({ heading: m[1].trim(), text: m[2].trim() })
-    } else if (clean(part)) {
-      blocks.push({ heading: 'Services', text: part })
+    const labelled = part.match(/^([A-Za-z][\w\s/]{1,24}):\s*(.*)$/)
+
+    if (labelled) {
+      // "Staff: not_found" and a bare "Staff:" both carry nothing worth
+      // printing — drop the whole part rather than show a heading with a
+      // placeholder, or the label itself, as its text.
+      const value = clean(labelled[2])
+      if (value) blocks.push({ heading: labelled[1].trim(), text: value })
+      continue
     }
+
+    const loose = clean(part)
+    if (loose) blocks.push({ heading: 'Services', text: loose })
   }
   return blocks
 }

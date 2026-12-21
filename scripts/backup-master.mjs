@@ -43,12 +43,15 @@ for (const table of tables) {
   summary.push(`${table}: ${rows.length} rows -> ${path.basename(file)}`)
 }
 
-// A stable name, so a script can read it without knowing the timestamp.
+// A stable name for the current table, so a script can read it without
+// knowing the timestamp. Deliberately NOT leads-master.json: that one holds
+// the original research columns, which the table no longer has, and a backup
+// taken afterwards would otherwise wipe it.
 const { rows: leads } = await client.query('select * from public.leads order by queue_no')
-fs.writeFileSync(path.join(OUT_DIR, 'leads-master.json'), JSON.stringify(leads, null, 2), 'utf8')
+fs.writeFileSync(path.join(OUT_DIR, 'leads-latest.json'), JSON.stringify(leads, null, 2), 'utf8')
 
 console.log(`backup folder: ${OUT_DIR}`)
 for (const line of summary) console.log('  ' + line)
-console.log('  leads-master.json (stable copy for the scripts)')
+console.log('  leads-latest.json (stable copy of the table as it is now)')
 
 await client.end()

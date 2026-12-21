@@ -143,12 +143,21 @@ export default function LeadDetails({ details }) {
     )
   }
 
-  // One column on a phone, two from large up — the accent section always
-  // takes the full width so it keeps its weight.
+  // One column on a phone, two from large up.
+  //
+  // CSS columns rather than a grid: grid rows are as tall as their tallest
+  // card, which left a hole under every short one. Columns let each card sit
+  // directly under the last, and `column-span: all` still gives the accent
+  // section the full width without moving it out of its place in the order.
   return (
-    <div className="mt-[18px] grid gap-[18px] lg:grid-cols-2">
+    <div className="mt-[18px] lg:columns-2 lg:gap-[18px]">
       {sections.map((section, i) => (
-        <div key={i} className={section.accent ? 'lg:col-span-2' : ''}>
+        <div
+          key={i}
+          className={`mb-[18px] break-inside-avoid ${
+            section.accent ? 'lg:[column-span:all]' : ''
+          }`}
+        >
           <SectionCard section={section} />
         </div>
       ))}

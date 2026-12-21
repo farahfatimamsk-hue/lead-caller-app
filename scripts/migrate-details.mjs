@@ -8,12 +8,20 @@
  * renders whatever is there, and new sections need no schema change.
  *
  *   node scripts/migrate-details.mjs [--dry-run]
+ *   node scripts/migrate-details.mjs --from ../master-backup/leads-master.json
+ *
+ * The research columns are gone from the table, so rebuilding the sections
+ * means reading them from the backup that still has them (--from). Without
+ * it this reads the live table, which only still works before the columns
+ * are dropped.
  */
 import fs from 'node:fs'
 import pg from 'pg'
 import { buildDetails } from './lib/details.mjs'
 
 const DRY = process.argv.includes('--dry-run')
+const fromIndex = process.argv.indexOf('--from')
+const FROM = fromIndex > -1 ? process.argv[fromIndex + 1] : null
 
 function env() {
   const out = {}
@@ -35,7 +43,11 @@ if (!DRY) {
   await client.query("alter table public.leads add column if not exists details jsonb not null default '[]'::jsonb")
 }
 
-const { rows } = await client.query('select * from public.leads order by queue_no')
+const rows = FROM
+  ? JSON.parse(fs.readFileSync(FROM, 'utf8'))
+  : (await client.query('select * from public.leads order by queue_no')).rows
+
+if (FROM) console.log(`reading research from ${FROM}`)
 
 let withSections = 0
 let totalSections = 0

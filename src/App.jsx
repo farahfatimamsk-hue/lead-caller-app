@@ -21,11 +21,20 @@ import ProfileView from './components/ProfileView'
 import Sidebar from './components/Sidebar'
 import { ActionModal } from './components/ActionModals'
 
-function Shell({ children, sidebar, onOpenMenu }) {
+function Shell({ children, sidebar, onOpenMenu, railed }) {
   return (
-    <div className="lg:grid lg:grid-cols-[280px_1fr]">
+    // The column tracks `railed` only. On hover the drawer grows over the
+    // page; if the column grew with it, every hover would reflow the content.
+    <div
+      className={`lg:grid ${
+        railed ? 'lg:grid-cols-[80px_1fr]' : 'lg:grid-cols-[280px_1fr]'
+      }`}
+    >
       {sidebar}
-      <main className="mx-auto w-full max-w-[1120px] p-4 sm:p-6">
+      {/* Pinned, the sidebar is a sticky grid item and fills column 1. On the
+          rail it is fixed, so it leaves the flow entirely and `main` would slide
+          into column 1 — 80px wide — unless it is placed here by hand. */}
+      <main className="mx-auto w-full max-w-[1120px] p-4 sm:p-6 lg:col-start-2">
         <button
           type="button"
           onClick={onOpenMenu}
@@ -86,6 +95,22 @@ export default function App() {
   const [justConfirmed, setJustConfirmed] = useState(authRedirect.confirmed)
   const [error, setError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [pinned, setPinned] = useState(() => {
+    try {
+      return localStorage.getItem('sidebar-pinned') !== 'no'
+    } catch {
+      return true
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sidebar-pinned', pinned ? 'yes' : 'no')
+    } catch {
+      // A browser with storage switched off still gets a working drawer,
+      // it just forgets the choice on reload.
+    }
+  }, [pinned])
   const [toast, setToast] = useState('')
 
   const bootstrapped = useRef(false)
@@ -280,12 +305,14 @@ export default function App() {
       isAdmin={canManage}
       open={menuOpen}
       onClose={() => setMenuOpen(false)}
+      pinned={pinned}
+      onTogglePin={() => setPinned((v) => !v)}
     />
   )
 
   if (!queueNos.length) {
     return (
-      <Shell sidebar={sidebar} onOpenMenu={() => setMenuOpen(true)}>
+      <Shell sidebar={sidebar} railed={!pinned} onOpenMenu={() => setMenuOpen(true)}>
         <div className="card-soft p-8">
           <h2 className="text-[20px] font-extrabold">No profiles assigned yet</h2>
           <p className="text-ink-soft mt-2">
@@ -306,7 +333,7 @@ export default function App() {
   }
 
   return (
-    <Shell sidebar={sidebar} onOpenMenu={() => setMenuOpen(true)}>
+    <Shell sidebar={sidebar} railed={!pinned} onOpenMenu={() => setMenuOpen(true)}>
       {view === 'current' && (
         <ProfileView
           lead={lead}
