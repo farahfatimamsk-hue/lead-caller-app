@@ -5,7 +5,6 @@ import {
   fetchLeadByQueue,
   fetchMyResponses,
   fetchQueueNumbers,
-  getVoiceUrl,
   loadLastQueueNo,
   saveLastQueueNo,
   saveResponse,
@@ -83,7 +82,6 @@ export default function App() {
     }
   }, [canManage, view, workRefreshKey])
 
-  const [speaking, setSpeaking] = useState(false)
   const [loading, setLoading] = useState(true)
   const [justConfirmed, setJustConfirmed] = useState(authRedirect.confirmed)
   const [error, setError] = useState('')
@@ -91,7 +89,6 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   const bootstrapped = useRef(false)
-  const audioRef = useRef(null)
 
   // ---------------------------------------------------------------- bootstrap
   useEffect(() => {
@@ -144,109 +141,28 @@ export default function App() {
     }
   }, [queueNos, index, user])
 
-  // ---------------------------------------------------------------- voice
-  const stopVoice = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current = null
-    }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    setSpeaking(false)
-  }, [])
-
-  /**
-   * A recorded Urdu brief is played when the lead has one. Only leads without
-   * a recording fall back to the browser reading the English script aloud.
-   */
-  const playRecorded = useCallback(async () => {
-    const url = await getVoiceUrl(lead.voice_path)
-    if (!url) throw new Error('no signed url')
-
-    const audio = new Audio(url)
-    audioRef.current = audio
-    audio.onended = () => {
-      audioRef.current = null
-      setSpeaking(false)
-    }
-    audio.onerror = () => {
-      audioRef.current = null
-      setSpeaking(false)
-      setToast('Voice brief chal nahi saki.')
-    }
-    setSpeaking(true)
-    await audio.play()
-  }, [lead])
-
-  const speak = useCallback(() => {
-    if (!lead) return
-
-    if (speaking) {
-      stopVoice()
-      return
-    }
-
-    if (lead.voice_path) {
-      playRecorded().catch(() => {
-        setSpeaking(false)
-        setToast('Voice brief chal nahi saki.')
-      })
-      return
-    }
-
-    if (!lead?.voice_script) return
-    if (!('speechSynthesis' in window)) {
-      setToast('This browser cannot read the brief aloud.')
-      return
-    }
-    if (window.speechSynthesis.speaking) {
-      stopVoice()
-      return
-    }
-
-    const u = new SpeechSynthesisUtterance(lead.voice_script)
-    const voices = window.speechSynthesis.getVoices()
-    const english =
-      voices.find((v) => /en-GB/i.test(v.lang)) ||
-      voices.find((v) => /en-US/i.test(v.lang)) ||
-      voices.find((v) => /^en/i.test(v.lang))
-    if (english) u.voice = english
-    u.lang = english?.lang || 'en-US'
-    u.rate = 0.98
-    u.pitch = 1
-    u.onend = () => setSpeaking(false)
-    u.onerror = () => setSpeaking(false)
-
-    setSpeaking(true)
-    window.speechSynthesis.speak(u)
-  }, [lead, speaking, playRecorded, stopVoice])
-
-  useEffect(() => stopVoice, [index, stopVoice])
-
   // ---------------------------------------------------------------- nav
   const goTo = useCallback(
     (queueNo) => {
       const i = queueNos.indexOf(Number(queueNo))
       if (i < 0) return false
-      stopVoice()
       setIndex(i)
       setView('current')
       setMenuOpen(false)
       return true
     },
-    [queueNos, stopVoice],
+    [queueNos],
   )
 
   const next = useCallback(() => {
-    stopVoice()
     setIndex((i) => Math.min(i + 1, queueNos.length - 1))
     setView('current')
-  }, [queueNos.length, stopVoice])
+  }, [queueNos.length])
 
   const prev = useCallback(() => {
-    stopVoice()
     setIndex((i) => Math.max(i - 1, 0))
     setView('current')
-  }, [stopVoice])
+  }, [])
 
   function handleSearch(term) {
     const t = term.trim()
@@ -268,7 +184,6 @@ export default function App() {
       setView(key)
       return
     }
-    if (key === 'voice') return speaking ? stopVoice() : speak()
     if (key === 'next') return next()
     if (key === 'prev') return prev()
     if (key === 'done' || key === 'skip') {
@@ -363,7 +278,6 @@ export default function App() {
       doneCount={doneCount}
       totalCount={queueNos.length}
       isAdmin={canManage}
-      speaking={speaking}
       open={menuOpen}
       onClose={() => setMenuOpen(false)}
     />
@@ -399,7 +313,6 @@ export default function App() {
           position={index + 1}
           total={queueNos.length}
           response={lead ? responses.get(lead.lead_id) : null}
-          onVoice={speak}
           onDone={() => {
             setModalError('')
             setModal('done')
@@ -410,8 +323,7 @@ export default function App() {
           }}
           onPrev={prev}
           onNext={next}
-          speaking={speaking}
-          workRefreshKey={workRefreshKey}
+              workRefreshKey={workRefreshKey}
           onSchedule={() => {
             setScheduleError('')
             setScheduling(true)

@@ -33,10 +33,8 @@ create table if not exists public.leads (
   recommended_service text,
   pitch_short     text,
   call_opener     text,
-  voice_script    text,
   warning         text,
   outreach_channel text,
-  voice_audio_url text,
   created_at      timestamptz not null default now()
 );
 

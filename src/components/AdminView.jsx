@@ -171,7 +171,6 @@ function Dashboard() {
           <Stat label="Meetings" value={stats?.total_meetings} tone="cream" />
 
           <Stat label="Tasveer wali" value={stats?.total_with_image} />
-          <Stat label="Urdu awaz wali" value={stats?.total_with_voice} />
           <Stat label="Chalu members" value={stats?.team_active} tone="mint" />
           <Stat label="Band members" value={stats?.team_disabled} tone="pink" />
         </div>

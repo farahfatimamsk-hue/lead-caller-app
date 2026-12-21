@@ -4,7 +4,6 @@ import { useAuth } from '../lib/AuthContext'
 const NAV = [
   { key: 'current', label: 'Current Profile', icon: '👤' },
   { key: 'all', label: 'All Profiles', icon: '🗂️' },
-  { key: 'voice', label: 'Voice Brief', icon: '🔊', action: true },
   { key: 'done', label: 'Done + Feedback', icon: '✅', action: true },
   { key: 'skip', label: 'Skip + Reason', icon: '⏭️', action: true },
   { key: 'prev', label: 'Previous', icon: '◀', action: true },
@@ -19,7 +18,6 @@ export default function Sidebar({
   totalCount,
   isAdmin,
   pendingCount = 0,
-  speaking,
   open,
   onClose,
 }) {
@@ -76,10 +74,10 @@ export default function Sidebar({
                 }`}
               >
                 <span aria-hidden="true" className="w-5 text-center">
-                  {item.key === 'voice' && speaking ? '⏹️' : item.icon}
+                  {item.icon}
                 </span>
                 <span>
-                  {item.key === 'voice' && speaking ? 'Stop Voice' : item.label}
+                  {item.label}
                 </span>
               </button>
             )

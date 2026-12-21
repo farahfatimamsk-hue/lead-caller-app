@@ -184,8 +184,12 @@ kuch nahi karta — schedule phir bhi save hota hai aur app mein dikhta hai.
 `details_schedules_files.sql` aur `storage_lead_files.sql` apply ho chuki hain.
 Agar kabhi naye project par chalani hon, to isi tarteeb se:
 
-1. `roles_and_approval.sql`
-2. `details_schedules_files.sql`
-3. `storage_lead_files.sql`
+1. `schema.sql`
+2. `roles_and_approval.sql`
+3. `details_schedules_files.sql`
+4. `storage_lead_files.sql`
+
+`remove_voice.sql` sirf purane setup ke liye thi — voice briefs ka system
+hata diya gaya hai. Naye project par uski zaroorat nahi.
 
 Lead ki tafseel ka format `DETAILS-FORMAT.md` mein hai.

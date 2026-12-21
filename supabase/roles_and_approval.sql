@@ -206,7 +206,6 @@ select
   (select count(*) from public.leads where callable and not released)       as total_locked,
   (select count(*) from public.leads where not callable)                    as total_excluded,
   (select count(*) from public.leads where image_url is not null)           as total_with_image,
-  (select count(*) from public.leads where voice_path is not null)          as total_with_voice,
   (select count(*) from public.responses where action = 'done')             as total_done,
   (select count(*) from public.responses where action = 'skipped')          as total_skipped,
   (select count(*) from public.responses where status = 'Interested')      as total_interested,

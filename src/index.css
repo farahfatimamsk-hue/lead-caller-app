@@ -65,9 +65,6 @@ body {
   background: linear-gradient(90deg, #ffb7d5, #8ff0d2);
 }
 
-@utility voice-grad {
-  background: linear-gradient(90deg, #ff8fb8, #ffb7d5);
-}
 
 @keyframes bob {
   50% { transform: translateY(-6px) rotate(-5deg); }

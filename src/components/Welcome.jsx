@@ -30,8 +30,7 @@ export default function Welcome({ email, onStart }) {
           <p className="text-[14px] font-bold">Aage kya karna hai</p>
           <ol className="text-ink-soft mt-2 space-y-1.5 text-[14px]">
             <li>1. Profile parhein — naam, owner aur kya kami hai.</li>
-            <li>2. Voice Brief dabayein, Urdu mein poori baat sun lein.</li>
-            <li>3. Call karein, phir Done ya Skip par apna jawab likhein.</li>
+            <li>2. Call karein, phir Done ya Skip par apna jawab likhein.</li>
           </ol>
         </div>
 

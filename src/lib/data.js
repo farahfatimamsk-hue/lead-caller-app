@@ -9,24 +9,10 @@ import { supabase } from './supabase'
 const LEAD_FIELDS = `
   id, profile_no, lead_id, queue_no, callable, business_name, city,
   tier, score, owner_name, owner_role, phone, email, website, rating,
-  reviews_count, voice_audio_url, voice_path, voice_text_ur, image_url,
+  reviews_count, image_url,
   details
 `
 
-/**
- * The voice briefs live in a private bucket, so playing one needs a signed
- * URL. It is minted per play and expires, which keeps the audio behind the
- * same login as everything else.
- */
-export async function getVoiceUrl(voicePath) {
-  if (!voicePath) return null
-  const { data, error } = await supabase.storage
-    .from('voice-briefs')
-    .createSignedUrl(voicePath, 3600)
-
-  if (error) throw error
-  return data?.signedUrl ?? null
-}
 
 /** The queue numbers this user can actually open, in order. */
 export async function fetchQueueNumbers() {

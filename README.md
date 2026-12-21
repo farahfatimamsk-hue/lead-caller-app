@@ -1,6 +1,6 @@
 # Lead Profile Calling App
 
-Calling/outreach team ke liye. Ek waqt mein ek profile, voice brief, done/skip
+Calling/outreach team ke liye. Ek waqt mein ek profile, done/skip
 feedback — sab Supabase mein save hota hai.
 
 **Stack:** React + Vite + Tailwind CSS v4 · Supabase (PostgreSQL + Auth + RLS) ·
@@ -35,7 +35,7 @@ browser tak nahi pohanchta.
 `supabase/schema.sql` ko Supabase Dashboard → **SQL Editor** mein paste kar ke
 run karein. Ye banata hai:
 
-- `leads` — saare profile columns + `queue_no`, `callable`, `voice_audio_url`
+- `leads` — saare profile columns + `queue_no`, `callable`, `details`
 - `responses` — har call ka nateeja
 - `assignments` — kis caller ko queue ka kaunsa hissa mila
 - `user_roles` — admin ya caller
@@ -193,7 +193,6 @@ Cloudflare URL "Site URL" aur "Redirect URLs" mein add karein.
 |---|---|
 | **Current Profile** | Abhi wali profile |
 | **All Profiles** | Saari profiles cards mein, done/skip/pending filter ke sath |
-| **Voice Brief** | `voice_script` ko English voice mein bolta hai (browser speechSynthesis). Dobara click par ruk jata hai |
 | **Done + Feedback** | Popup → outcome + note → save → **agli profile** |
 | **Skip + Reason** | Popup → reason + note → save → **agli profile** |
 | **Previous / Next** | Queue mein aage peechay |
@@ -201,12 +200,6 @@ Cloudflare URL "Site URL" aur "Redirect URLs" mein add karein.
 
 Progress bar sidebar mein. Refresh karne par banda **wahin wapas aata hai**
 jahan chhoda tha (`user_state` table).
-
-### ElevenLabs audio (baad mein)
-
-`leads.voice_audio_url` column already maujood hai. Jab audio files ban jayein,
-us column mein URL daal dein — profile par audio player khud aa jayega aur
-browser voice ki jagah wo chalega.
 
 ---
 
@@ -246,11 +239,11 @@ lead-caller-app/
       data.js            saari database queries
     components/
       Sidebar.jsx        purple gradient nav + search + progress
-      ProfileView.jsx    hero card + snapshot/pitch/opener/voice sections
+      ProfileView.jsx    hero card + details ke sections
       AllProfiles.jsx    grid view + filters
       ActionModals.jsx   done aur skip popups
       AdminView.jsx      stats + CSV export
       Badges.jsx         HOT crown/flame, WARM golden, avatar
       Login.jsx          sign in / sign up
-    App.jsx              queue state, voice, navigation
+    App.jsx              queue state, navigation
 ```

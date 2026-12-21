@@ -43,7 +43,7 @@ for (const table of tables) {
   summary.push(`${table}: ${rows.length} rows -> ${path.basename(file)}`)
 }
 
-// A stable name the voice scripts can read without knowing the timestamp.
+// A stable name, so a script can read it without knowing the timestamp.
 const { rows: leads } = await client.query('select * from public.leads order by queue_no')
 fs.writeFileSync(path.join(OUT_DIR, 'leads-master.json'), JSON.stringify(leads, null, 2), 'utf8')
 

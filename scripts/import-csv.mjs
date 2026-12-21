@@ -20,6 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { parse } from 'csv-parse/sync'
+import { buildDetails } from './lib/details.mjs'
 import pg from 'pg'
 
 // ---------------------------------------------------------------- env
@@ -72,14 +73,33 @@ if (!fs.existsSync(csvPath)) {
 
 // ---------------------------------------------------------------- helpers
 
-const COLUMNS = [
+// What the research CSV is expected to carry.
+const CSV_FIELDS = [
   'profile_no', 'lead_id', 'business_name', 'city', 'division', 'tier',
   'score', 'owner_name', 'owner_role', 'phone', 'email', 'website',
   'rating', 'reviews_count', 'social_summary', 'key_insight',
   'business_snapshot', 'weakness_short', 'recommended_service',
-  'pitch_short', 'call_opener', 'voice_script', 'warning',
-  'outreach_channel',
+  'pitch_short', 'call_opener', 'warning', 'outreach_channel',
 ]
+
+// What the table actually holds. The research fields above are folded into
+// one `details` JSON column instead of a column each, so a new kind of note
+// needs no migration.
+const COLUMNS = [
+  'profile_no', 'lead_id', 'business_name', 'city', 'tier', 'score',
+  'owner_name', 'owner_role', 'phone', 'email', 'website', 'rating',
+  'reviews_count', 'details',
+]
+
+/** The values for one row, in COLUMNS order. */
+function rowValues(r) {
+  return [
+    int(r.profile_no), r.lead_id, txt(r.business_name), txt(r.city),
+    txt(r.tier), int(r.score), txt(r.owner_name), txt(r.owner_role),
+    txt(r.phone), txt(r.email), txt(r.website), num(r.rating),
+    int(r.reviews_count), JSON.stringify(buildDetails(r)),
+  ]
+}
 
 // The research CSVs write a placeholder when a field could not be found.
 // Those must become NULL, or the app shows "not_found" as if it were a real
@@ -117,7 +137,7 @@ async function main() {
   const raw = fs.readFileSync(csvPath, 'utf8').replace(/^﻿/, '')
   const records = parse(raw, { columns: true, skip_empty_lines: true, bom: true })
 
-  const missing = COLUMNS.filter((c) => !(c in (records[0] || {})))
+  const missing = CSV_FIELDS.filter((c) => !(c in (records[0] || {})))
   if (missing.length) {
     console.error('CSV is missing these columns: ' + missing.join(', '))
     process.exit(1)
@@ -168,16 +188,7 @@ async function main() {
 
     const lines = [allCols.join(',')]
     for (const r of rows) {
-      lines.push([
-        int(r.profile_no), r.lead_id, txt(r.business_name), txt(r.city),
-        txt(r.division), txt(r.tier), int(r.score), txt(r.owner_name),
-        txt(r.owner_role), txt(r.phone), txt(r.email), txt(r.website),
-        num(r.rating), int(r.reviews_count), txt(r.social_summary),
-        txt(r.key_insight), txt(r.business_snapshot), txt(r.weakness_short),
-        txt(r.recommended_service), txt(r.pitch_short), txt(r.call_opener),
-        txt(r.voice_script), txt(r.warning), txt(r.outreach_channel),
-        r.queue_no, r.callable,
-      ].map(cell).join(','))
+      lines.push([...rowValues(r), r.queue_no, r.callable].map(cell).join(','))
     }
 
     const text = lines.join('\n')
@@ -212,16 +223,13 @@ async function main() {
         slice
           .map((r) =>
             '  (' + [
-              n(int(r.profile_no)), sq(r.lead_id), sq(txt(r.business_name)),
-              sq(txt(r.city)), sq(txt(r.division)), sq(txt(r.tier)),
-              n(int(r.score)), sq(txt(r.owner_name)), sq(txt(r.owner_role)),
-              sq(txt(r.phone)), sq(txt(r.email)), sq(txt(r.website)),
-              n(num(r.rating)), n(int(r.reviews_count)),
-              sq(txt(r.social_summary)), sq(txt(r.key_insight)),
-              sq(txt(r.business_snapshot)), sq(txt(r.weakness_short)),
-              sq(txt(r.recommended_service)), sq(txt(r.pitch_short)),
-              sq(txt(r.call_opener)), sq(txt(r.voice_script)),
-              sq(txt(r.warning)), sq(txt(r.outreach_channel)),
+              ...rowValues(r).map((v, i) =>
+                COLUMNS[i] === 'details'
+                  ? sq(v) + '::jsonb'
+                  : typeof v === 'number'
+                    ? n(v)
+                    : sq(v),
+              ),
               n(r.queue_no), r.callable ? 'true' : 'false',
             ].join(', ') + ')',
           )
@@ -291,17 +299,13 @@ async function main() {
 
     let written = 0
     for (const r of rows) {
-      const values = [
-        int(r.profile_no), r.lead_id, txt(r.business_name), txt(r.city),
-        txt(r.division), txt(r.tier), int(r.score), txt(r.owner_name),
-        txt(r.owner_role), txt(r.phone), txt(r.email), txt(r.website),
-        num(r.rating), int(r.reviews_count), txt(r.social_summary),
-        txt(r.key_insight), txt(r.business_snapshot), txt(r.weakness_short),
-        txt(r.recommended_service), txt(r.pitch_short), txt(r.call_opener),
-        txt(r.voice_script), txt(r.warning), txt(r.outreach_channel),
-        r.queue_no, r.callable,
-      ]
-      const placeholders = values.map((_, i) => '$' + (i + 1)).join(', ')
+      const values = [...rowValues(r), r.queue_no, r.callable]
+      const placeholders = values
+        .map((_, i) =>
+          // details is a jsonb column; the rest go in as-is.
+          allCols[i] === 'details' ? `$${i + 1}::jsonb` : `$${i + 1}`,
+        )
+        .join(', ')
       const sql = 'insert into public.leads (' + allCols.join(', ') +
                   ') values (' + placeholders + ') ' + conflict
       const res = await client.query(sql, values)

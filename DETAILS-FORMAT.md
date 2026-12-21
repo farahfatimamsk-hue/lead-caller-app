@@ -83,4 +83,4 @@ node scripts/backup-master.mjs
 
 Ye `master-backup/` mein saara data utaar leti hai (leads, responses,
 assignments, user_roles) — timestamp ke sath, aur `leads-master.json` ke naam
-se ek stable copy jo voice scripts istemal karti hain.
+se ek stable copy.

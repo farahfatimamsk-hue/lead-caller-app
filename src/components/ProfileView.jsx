@@ -43,12 +43,10 @@ export default function ProfileView({
   position,
   total,
   response,
-  onVoice,
   onDone,
   onSkip,
   onPrev,
   onNext,
-  speaking,
   onSchedule,
   workRefreshKey,
 }) {
@@ -148,13 +146,6 @@ export default function ProfileView({
 
         {/* actions */}
         <div className="mt-[18px] flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={onVoice}
-            className="voice-grad min-w-[150px] flex-1 rounded-[16px] px-4 py-[15px] font-black text-[#5b1230]"
-          >
-            {speaking ? '⏹️ Stop Voice' : '🔊 Voice Brief'}
-          </button>
           <button
             type="button"
             onClick={onDone}
