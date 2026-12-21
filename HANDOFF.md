@@ -119,29 +119,55 @@ banana aur Supabase ke qadam. Tafseel neeche section 4 mein.
 3. ~~`npm run build` + `dist/` par secret scan~~ → saaf.
 4. ~~Push~~ → `main` origin ke sath sync.
 
-### Jo sirf user khud kar sakta hai (Supabase dashboard mein)
+### Edge functions — deploy ho chuke hain
 
-Ye maine nahi kiye, kyunke login/service-role key mere paas nahi:
+`admin-users` aur `notify-schedule` dono **ACTIVE** hain (`verify_jwt: true`),
+project link ho chuka hai. Smoke test: bina `Authorization` header ke dono 401
+dete hain, aur ajnabi origin se preflight par jawab mein `ALLOWED_ORIGINS` wala
+origin aata hai, caller ka nahi.
+
+CLI v3 hosted project par har change ki tasdeeq maangta hai aur agent run mein
+khud nahi pooch sakta — `--yes` lagana parta hai (`supabase secrets set ... --yes`,
+`supabase functions deploy ... --yes`). User ki ijazat pehle le lein.
+
+`supabase issues --remote` project ka security/health scan chala deta hai. Kaam
+ki cheez hai, chala kar dekh lein.
+
+### Function grants — anon se band
+
+`lock_down_function_grants.sql` apply ho chuki hai. 13 SECURITY DEFINER
+functions ab `anon` se callable nahi; `authenticated` aur `service_role` ke paas
+barqarar hain. `supabase issues` mein "Public Can Execute SECURITY DEFINER
+Function" 13 se 1 par aa gaya.
+
+**Yahan ek phanda hai**: sirf `revoke ... from anon` likhna bekaar hai. Nayi
+function PUBLIC ko bhi EXECUTE deti hai, aur PUBLIC mein anon shamil hai.
+`roles_and_approval.sql:261` mein `team_progress()` ka revoke isi wajah se
+kaam nahi kar raha tha. Hamesha `from public, anon` likhein — jaise
+`batch_release.sql` mein pehle se hai.
+
+`handle_new_user()` jaan bujh kar chhori hai: wo `trigger` return karti hai, to
+Postgres usay seedha call karne hi nahi deta, aur `auth.users` wale trigger ko
+usay chalana hota hai.
+
+### Jo sirf user khud kar sakta hai
 
 1. **Authentication → Email**: "Allow new users to sign up" **OFF** karein.
-   (Abhi signup UI se hat chuka hai, lekin Supabase par abhi khula hai.)
-2. **Edge functions deploy karein** — ye abhi deploy nahi hue, is liye
-   admin se account banana aur schedule ki email **abhi kaam nahi karti**:
-   ```
-   npx supabase login
-   npx supabase link --project-ref ltkapomikjhrhpfmcjvq
-   npx supabase functions deploy admin-users
-   npx supabase functions deploy notify-schedule
-   ```
-3. **Secrets set karein**: `ALLOWED_ORIGINS`, aur email ke liye
-   `RESEND_API_KEY`, `NOTIFY_EMAIL`, `NOTIFY_FROM`, `APP_URL`.
-   (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` Supabase
-   khud deta hai.)
-4. **Khali `voice-briefs` bucket delete karein** — khali hai, policies hat chuki
-   hain, lekin bucket khud rah gaya. SQL se nahi hota, service role key chahiye.
-5. **`qa-caller@ltkapomikjhrhpfmcjvq.supabase.co` admin account delete karein** —
-   ye mera test account tha.
-6. **DB password rotate karein** — wo chat history mein aa chuka hai.
+   (Signup UI se hat chuka hai, lekin Supabase par abhi khula hai. Ye sab se
+   zaroori baqi qadam hai.)
+2. **Authentication → Passwords**: "Leaked password protection" **ON** karein —
+   `supabase issues` ise warning ke taur par uthata hai.
+3. **Netlify par site banayein**, phir uska URL le kar:
+   - `ALLOWED_ORIGINS` mein wo URL add karein (abhi sirf
+     `http://localhost:5173` set hai)
+   - `APP_URL` set karein
+4. **Email ke secrets** (marzi ki baat): `RESEND_API_KEY`, `NOTIFY_EMAIL`,
+   `NOTIFY_FROM`. Bina inke `notify-schedule` chup-chaap kuch nahi karti —
+   schedule phir bhi save hota hai aur app mein dikhta hai.
+5. **Khali `voice-briefs` bucket delete karein** — khali hai, policies hat chuki
+   hain, lekin bucket khud rah gaya. SQL se nahi hota, Storage API chahiye.
+6. **`qa-caller@…` wala test account delete karein** — purane session ka tha.
+7. **DB password rotate karein** — wo chat history mein aa chuka hai.
 
 ### Purana adhoora kaam
 
