@@ -94,8 +94,11 @@ export default function ProfileView({
 
             <Line icon="📍">{lead.city}</Line>
             <Line icon="👤">
-              {lead.owner_name}
-              {lead.owner_role ? ` — ${lead.owner_role}` : ''}
+              {/* One string, not two children: an array of empty values is
+                  still truthy, and the row would draw a bare icon. */}
+              {lead.owner_name
+                ? lead.owner_name + (lead.owner_role ? ` — ${lead.owner_role}` : '')
+                : null}
             </Line>
             <Line icon="📞">
               {lead.phone && (
