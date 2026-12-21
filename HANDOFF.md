@@ -11,18 +11,22 @@ karna hai, aur kin cheezon mein phansne ka khatra hai.
 **Zabaan.** User Roman Urdu / Urdu-English mix mein baat karta hai. **Jawab bhi
 usi mein dein.** Technical lafz (RLS, build, commit) English mein theek hain.
 
-**DB mein abhi demo data para hai.** 114 responses aur 16 schedules jin par
-`note = 'DEMO row'` likha hai. Ye maine dashboard ke charts dikhane ke liye
-daale the. **Live publish karne se pehle hatana lazmi hai:**
+**DB saaf hai.** Pehle 114 responses aur 16 schedules par `note = 'DEMO row'`
+likha hua tha — wo dashboard ke charts dikhane ke liye daale gaye the. **Ab
+delete ho chuke hain.** Baqi: `responses` 0, `schedules` 1 (asli, user ki
+testing se), `leads` 315.
+
+Deleted rows ki backup yahan hai, agar kabhi wapas chahiye hon:
+`C:\Users\SumairMalik\Downloads\MARKETING\Lead Gen\master-backup\demo-rows-backup.json`
+
+Dashboard abhi sab zero dikhayega — ye theek hai, abhi koi asli call nahi hui.
+Aage agar kabhi demo rows daalein, unhen bhi `note = 'DEMO row'` hi rakhein
+taake isi tarah saaf ho sakein:
 
 ```sql
 delete from public.responses where note = 'DEMO row';
 delete from public.schedules where note = 'DEMO row';
 ```
-
-Hatane ke baad `responses` 0 reh jayengi aur `schedules` 1 (wo ek asli hai, user
-ki testing se). Dashboard phir sab zero dikhayega — ye theek hai, abhi koi asli
-call nahi hui.
 
 ---
 
@@ -76,46 +80,44 @@ footer mein aur `DEPLOY.md` mein likhi hui hai — qaim rakhein.
 
 ## 3. Abhi theek kahan ruka hai
 
-**Code taiyar hai. 5 commit local hain, push nahi hue** (branch `main`, working
-tree saaf).
+**Code push ho chuka hai.** Branch `main` origin ke sath sync hai, working tree
+saaf. Secret scan saaf tha (`dist` mein `service_role`, `DATABASE_URL`,
+`postgresql://`, `RESEND_API_KEY` koi nahi; bundle mein jo key jati hai wo
+`sb_publishable_...` hai).
 
-```
-fec5d83  A sidebar that gets out of the way, and sections that close their gaps
-095165a  An admin report of what the calling produced
-0f25862  Take the voice briefs out
-90415fb  Drop the owner row when there is no owner
-9ca2465  One JSON column per lead, and a caller-to-admin loop
-```
+**Hosting ka faisla ho gaya: Netlify.** Is liye:
 
-**Jis sawal ka jawab aana baqi hai:** user ne kaha —
+- `.github/workflows/deploy.yml` hata diya gaya — warna har push purana Pages
+  site dobara deploy karta.
+- Purana page `https://farahfatimamsk-hue.github.io/lead-caller-app/`
+  unpublish ho chuka hai (ab 404). Zaroorat pare to repo Settings → Pages se
+  dobara on ho sakta hai.
+- `netlify.toml` jaisa tha wesa hai — CSP, HSTS, `frame-ancestors none` usi
+  mein hain. Yehi wajah thi ke Pages ke bajaye Netlify chuna gaya: Pages
+  custom security headers nahi de sakta.
+- `vite.config.js` ka `base` default `/` hai, aur Netlify `VITE_BASE_PATH`
+  set nahi karti — to wahan apne aap theek banta hai. **Windows par
+  `VITE_BASE_PATH=/ npm run build` na chalayein**: Git Bash us `/` ko
+  `C:/Program Files/Git` bana deta hai aur assets ka path kharab ho jata hai.
+  Local build ke liye sirf `npm run build`.
 
-> "jo pehly github pr post kiya howa hy jo page live hy usko delete krdo or ye
-> new publish krdo"
+**Demo data hat chuka hai.** 114 responses + 16 schedules delete ho gaye.
+Ab `responses` 0, `schedules` 1 (asli), `leads` 315. Deleted rows ki backup:
+`..\master-backup\demo-rows-backup.json`.
 
-Purana live page GitHub Pages par hai:
-`https://farahfatimamsk-hue.github.io/lead-caller-app/`
-
-Maine poocha tha ke naya version kahan live karein — **GitHub Pages par hi**
-(push karte hi Actions purane ki jagah naya laga dega) **ya Netlify par**
-(pehle user ne Netlify ka hi kaha tha; us soorat mein Pages band karna hoga).
-**User ka jawab abhi nahi aaya.** Pehle ye poochein, phir aage barhein.
-
-Dono ka intezam repo mein mojood hai: `.github/workflows/deploy.yml` aur
-`netlify.toml`. `vite.config.js` ka `base` env var `VITE_BASE_PATH` se aata hai
-— GitHub Pages ke liye `/lead-caller-app/`, Netlify ke liye `/`.
+**Ab jo baqi hai wo sirf user ke apne accounts par hai** — Netlify par site
+banana aur Supabase ke qadam. Tafseel neeche section 4 mein.
 
 ---
 
 ## 4. Jo kaam baqi hai
 
-### Publish se pehle (tarteeb se)
+### Publish se pehle — ye sab ho chuka hai
 
-1. User se poochein: GitHub Pages ya Netlify.
-2. **Demo data hatayein** (upar section 0 wali SQL).
-3. `npm run build`, phir `dist/` par secret scan:
-   `service_role`, `DATABASE_URL`, `postgresql://`, `RESEND_API_KEY` —
-   koi bhi mile to rukein.
-4. Push karein (user ki manzoori se).
+1. ~~Hosting tay karna~~ → **Netlify**.
+2. ~~Demo data hatana~~ → 130 rows delete.
+3. ~~`npm run build` + `dist/` par secret scan~~ → saaf.
+4. ~~Push~~ → `main` origin ke sath sync.
 
 ### Jo sirf user khud kar sakta hai (Supabase dashboard mein)
 
