@@ -5,6 +5,7 @@ import {
   releaseNextBatch,
   unapproveLeads,
 } from '../lib/data'
+import MasterPanel from './MasterPanel'
 
 const FILTERS = [
   { key: 'all', label: 'Sab' },
@@ -60,6 +61,8 @@ export default function LeadsApproval() {
         String(l.queue_no) === needle ||
         (l.business_name ?? '').toLowerCase().includes(needle) ||
         (l.city ?? '').toLowerCase().includes(needle) ||
+        (l.country ?? '').toLowerCase().includes(needle) ||
+        (l.owner_title ?? '').toLowerCase().includes(needle) ||
         (l.lead_id ?? '').toLowerCase().includes(needle)
       )
     })
@@ -95,7 +98,9 @@ export default function LeadsApproval() {
 
   return (
     <div className="space-y-5">
-      <div className="card-soft p-6">
+      <MasterPanel onChanged={refresh} />
+
+      <div className="card-lift p-6">
         <h2 className="text-[20px] font-extrabold">Leads approve karein</h2>
         <p className="text-ink-soft mt-1 text-[14px]">
           Sirf approve ki hui leads team ko nazar aati hain. Baqi band rehti
@@ -135,7 +140,7 @@ export default function LeadsApproval() {
         </p>
       )}
 
-      <div className="card-soft p-6">
+      <div className="card-lift p-6">
         <div className="flex flex-wrap items-center gap-2">
           {FILTERS.map((f) => (
             <button
@@ -153,7 +158,7 @@ export default function LeadsApproval() {
           <input
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="Naam, shehar ya number"
+            placeholder="Naam, mulk, title ya number"
             className="border-brand-300 ml-auto w-full max-w-[240px] rounded-[12px] border px-3 py-2 text-[14px]"
           />
         </div>
@@ -192,7 +197,8 @@ export default function LeadsApproval() {
         ) : (
           <>
             <p className="text-ink-soft mt-4 text-[13px]">
-              {shown.length} dikh rahi hain
+              {shown.length} dikh rahi hain · score ke hisab se, sab se zyada
+              upar
             </p>
             <div className="mt-2 max-h-[520px] space-y-1.5 overflow-y-auto pr-1">
               {shown.map((l) => (
@@ -206,6 +212,18 @@ export default function LeadsApproval() {
                     onChange={() => toggle(l.queue_no)}
                     className="h-4 w-4 flex-none"
                   />
+                  <span
+                    className={`flex-none rounded-[9px] px-2 py-1 text-[12px] font-black ${
+                      l.score >= 8
+                        ? 'hot-grad text-white'
+                        : l.score >= 6
+                          ? 'bg-warm-bg text-warm-ink'
+                          : 'bg-brand-100 text-brand-ink'
+                    }`}
+                    title={l.score_reason || 'Is score ki wajah nahi likhi gayi'}
+                  >
+                    {l.score ?? '–'}
+                  </span>
                   <span className="text-ink-soft w-10 flex-none text-[13px] font-bold">
                     #{l.queue_no}
                   </span>
@@ -213,8 +231,13 @@ export default function LeadsApproval() {
                     {l.business_name}
                   </span>
                   <span className="text-ink-soft hidden flex-none text-[13px] sm:block">
-                    {l.city}
+                    {[l.city, l.country].filter(Boolean).join(', ')}
                   </span>
+                  {l.owner_title && l.owner_title !== 'unknown' && (
+                    <span className="bg-brand-100 text-brand-ink hidden flex-none rounded-full px-2 py-0.5 text-[11px] font-bold md:block">
+                      {l.owner_title}
+                    </span>
+                  )}
                   <span
                     className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-bold ${
                       l.released

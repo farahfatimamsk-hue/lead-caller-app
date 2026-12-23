@@ -7,21 +7,32 @@ import { supabase } from './supabase'
  */
 
 const LEAD_FIELDS = `
-  id, profile_no, lead_id, queue_no, callable, business_name, city,
-  tier, score, owner_name, owner_role, phone, email, website, rating,
-  reviews_count, image_url,
-  details
+  id, profile_no, lead_id, queue_no, callable, business_name, city, country,
+  tier, score, score_reason, owner_name, owner_role, owner_title,
+  phone, email, website, rating, reviews_count, image_url,
+  socials, details
 `
 
 
-/** The queue numbers this user can actually open, in order. */
+/**
+ * The queue numbers this user can open, best lead first.
+ *
+ * queue_no is an identity, not a ranking -- it is handed out at import and
+ * never changes, so a lead keeps its number and its responses for good.
+ * Order comes from the score instead, which is what a caller actually wants:
+ * the hottest lead is the next call. Previous/Next walk this same list, so
+ * the whole app agrees on what "next" means.
+ *
+ * Nulls sort last: a lead nobody has scored yet should not lead the queue.
+ */
 export async function fetchQueueNumbers() {
   const { data, error } = await supabase
     .from('leads')
-    .select('queue_no')
+    .select('queue_no, score')
     .eq('callable', true)
     .eq('released', true)
     .not('queue_no', 'is', null)
+    .order('score', { ascending: false, nullsFirst: false })
     .order('queue_no', { ascending: true })
 
   if (error) throw error
@@ -52,11 +63,13 @@ export async function fetchAllLeads() {
   const { data, error } = await supabase
     .from('leads')
     .select(
-      'id, queue_no, lead_id, business_name, city, tier, score, phone, owner_name',
+      'id, queue_no, lead_id, business_name, city, country, tier, score, ' +
+        'score_reason, phone, owner_name, owner_title, socials',
     )
     .eq('callable', true)
     .eq('released', true)
     .not('queue_no', 'is', null)
+    .order('score', { ascending: false, nullsFirst: false })
     .order('queue_no', { ascending: true })
 
   if (error) throw error
@@ -147,8 +160,12 @@ export function responsesToCsv(rows) {
 export async function fetchLeadsForApproval() {
   const { data, error } = await supabase
     .from('leads')
-    .select('queue_no, lead_id, business_name, city, tier, score, released, image_url')
+    .select(
+      'queue_no, lead_id, business_name, city, country, tier, score, ' +
+        'score_reason, owner_title, released, image_url',
+    )
     .eq('callable', true)
+    .order('score', { ascending: false, nullsFirst: false })
     .order('queue_no')
   if (error) throw error
   return data ?? []
@@ -170,4 +187,67 @@ export async function fetchTeamProgress() {
   const { data, error } = await supabase.rpc('team_progress')
   if (error) throw error
   return data ?? []
+}
+
+
+/* --------------------------------------------------------------- master ---
+ * Everything scraped lands in leads_master and stays there. Rows reach the
+ * calling list only when a manager promotes them, filtered by country, by
+ * the owner's title, or by score. A re-scrape therefore cannot disturb a run
+ * already in progress.
+ */
+
+/** Counts per country and per title, for both tables. Managers and admins. */
+export async function fetchLeadFacets() {
+  const { data, error } = await supabase.rpc('lead_facets')
+  if (error) throw error
+  return (
+    data ?? {
+      master_total: 0,
+      leads_total: 0,
+      countries: [],
+      titles: [],
+      live_countries: [],
+    }
+  )
+}
+
+/**
+ * Copy matching master rows onto the calling list. An empty array means "do
+ * not filter on this", so passing nothing promotes everything still waiting.
+ * Leads already on the list are skipped, never duplicated.
+ */
+export async function promoteFromMaster({
+  countries = [],
+  titles = [],
+  minScore = null,
+  limit = 200,
+  release = false,
+} = {}) {
+  const { data, error } = await supabase.rpc('promote_from_master', {
+    p_countries: countries.length ? countries : null,
+    p_titles: titles.length ? titles : null,
+    p_min_score: minScore,
+    p_limit: limit,
+    p_release: release,
+  })
+  if (error) throw error
+  return data
+}
+
+/** Open or close a whole filtered set at once. Returns how many changed. */
+export async function setReleasedByFilter({
+  countries = [],
+  titles = [],
+  minScore = null,
+  released = true,
+} = {}) {
+  const { data, error } = await supabase.rpc('set_released_by_filter', {
+    p_countries: countries.length ? countries : null,
+    p_titles: titles.length ? titles : null,
+    p_min_score: minScore,
+    p_released: released,
+  })
+  if (error) throw error
+  return data
 }

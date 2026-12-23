@@ -1,6 +1,41 @@
 import { useMemo, useState } from 'react'
 import { Pill, TierBadge } from './Badges'
 
+const SOCIAL_KEYS = ['instagram', 'facebook', 'whatsapp', 'tiktok', 'snapchat', 'google']
+
+/**
+ * How many of the six platforms this business is on, as six dots. A caller
+ * scanning the grid can see at a glance who has no presence at all, which is
+ * usually the easiest call to open.
+ */
+function SocialCount({ socials }) {
+  let map = socials
+  if (typeof map === 'string') {
+    try {
+      map = JSON.parse(map)
+    } catch {
+      map = {}
+    }
+  }
+  if (!map || typeof map !== 'object') map = {}
+
+  return (
+    <span
+      className="flex flex-none gap-[3px]"
+      title={`${SOCIAL_KEYS.filter((k) => map[k]).length} social profile mile`}
+    >
+      {SOCIAL_KEYS.map((k) => (
+        <span
+          key={k}
+          className={`h-[6px] w-[6px] rounded-full ${
+            map[k] ? 'bg-brand-500' : 'bg-[#dedcea]'
+          }`}
+        />
+      ))}
+    </span>
+  )
+}
+
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'pending', label: 'Pending' },
@@ -22,6 +57,8 @@ export default function AllProfiles({ leads, responses, onOpen }) {
       return (
         l.business_name?.toLowerCase().includes(q) ||
         l.city?.toLowerCase().includes(q) ||
+        l.country?.toLowerCase().includes(q) ||
+        l.owner_title?.toLowerCase().includes(q) ||
         l.lead_id?.toLowerCase().includes(q) ||
         String(l.queue_no) === q
       )
@@ -48,11 +85,14 @@ export default function AllProfiles({ leads, responses, onOpen }) {
             {leads.length} assigned · {counts.done} done · {counts.skip} skipped ·{' '}
             {counts.pending} pending
           </div>
+          <div className="text-ink-soft mt-0.5 text-[12px] font-semibold">
+            Score ke hisab se — sab se garam lead sab se upar
+          </div>
         </div>
         <input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          placeholder="Search name, city or lead id"
+          placeholder="Naam, shehar, mulk ya title"
           className="border-brand-300 w-full rounded-[14px] border bg-white px-4 py-2.5 text-[14px] outline-none sm:w-[280px]"
         />
       </div>
@@ -90,8 +130,16 @@ export default function AllProfiles({ leads, responses, onOpen }) {
                 className="rounded-[20px] bg-white p-[17px] text-left shadow-[0_10px_26px_#6558c912] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_#6558c91f]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-ink-soft text-[12px] font-extrabold">
-                    #{l.queue_no}
+                  <span
+                    className={`rounded-[9px] px-2 py-0.5 text-[12px] font-black ${
+                      l.score >= 8
+                        ? 'hot-grad text-white'
+                        : l.score >= 6
+                          ? 'bg-warm-bg text-warm-ink'
+                          : 'bg-brand-100 text-brand-ink'
+                    }`}
+                  >
+                    {l.score ?? '–'}
                   </span>
                   <TierBadge tier={l.tier} />
                 </div>
@@ -99,14 +147,24 @@ export default function AllProfiles({ leads, responses, onOpen }) {
                 <div className="mt-2 line-clamp-2 text-[16px] leading-snug font-extrabold">
                   {l.business_name}
                 </div>
-                <div className="text-ink-soft mt-1 text-[13px]">{l.city}</div>
+                <div className="text-ink-soft mt-1 text-[13px]">
+                  {[l.city, l.country].filter(Boolean).join(', ')}
+                </div>
                 {l.owner_name && (
                   <div className="text-ink-soft mt-0.5 truncate text-[13px]">
                     {l.owner_name}
+                    {l.owner_title && l.owner_title !== 'unknown'
+                      ? ` · ${l.owner_title}`
+                      : ''}
+                  </div>
+                )}
+                {l.score_reason && (
+                  <div className="text-ink-soft mt-1.5 line-clamp-2 text-[12px] leading-snug italic">
+                    {l.score_reason}
                   </div>
                 )}
 
-                <div className="mt-3">
+                <div className="mt-3 flex items-center justify-between gap-2">
                   {r ? (
                     <Pill tone={r.action === 'done' ? 'go' : 'skip'}>
                       {r.action === 'done' ? '✅ Done' : '⏭️ Skipped'}
@@ -114,6 +172,7 @@ export default function AllProfiles({ leads, responses, onOpen }) {
                   ) : (
                     <Pill tone="muted">Pending</Pill>
                   )}
+                  <SocialCount socials={l.socials} />
                 </div>
               </button>
             )

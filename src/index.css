@@ -250,3 +250,97 @@ a:hover {
     opacity: 1 !important;
   }
 }
+
+/* ------------------------------------------------------------- socials ---
+   Every platform draws on every profile. A live one carries its brand
+   colour; a missing one stays flat grey and takes no pointer, because the
+   gap is the point -- a business with no Instagram is a business to call
+   about Instagram. */
+
+@utility social-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+}
+
+.social-chip-on {
+  box-shadow: 0 6px 16px #23204a22;
+  animation: chip-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.social-chip-on:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 10px 22px #23204a33;
+}
+
+.social-chip-off {
+  background: #e6e5f0;
+  color: #a6a3bd;
+  box-shadow: inset 0 1px 0 #ffffff80;
+  cursor: not-allowed;
+}
+
+@keyframes chip-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.86); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* -------------------------------------------------------- score reason ---
+   Why this lead is hot, in one line, right where the score is. A caller who
+   knows the reason opens better than one who only knows the number. */
+
+@utility score-rail {
+  background: linear-gradient(135deg, #fff6e9 0%, #ffeedb 55%, #ffe4cf 100%);
+  border: 1px solid #f3d6b6;
+  border-radius: 18px;
+}
+
+@utility score-orb {
+  background: linear-gradient(140deg, #ff6a3d, #ffb020);
+  box-shadow: 0 8px 20px #ff8a3d44;
+}
+
+/* ------------------------------------------------------------- surfaces ---
+   A little depth on the cards that carry the most weight, without turning
+   the page into glass. */
+
+@utility card-lift {
+  background: linear-gradient(180deg, #ffffff 0%, #fdfcff 100%);
+  border: 1px solid #ffffff;
+  border-radius: 26px;
+  box-shadow:
+    0 1px 2px #6558c90f,
+    0 18px 44px #6558c91a;
+}
+
+@utility hero-grad {
+  background:
+    radial-gradient(900px 300px at 12% -10%, #f3efff 0%, transparent 60%),
+    radial-gradient(700px 260px at 95% 0%, #ffeef7 0%, transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fdfcff 100%);
+}
+
+@utility panel-grad {
+  background: linear-gradient(135deg, #6558c9 0%, #7b5cf0 50%, #8f7fe8 100%);
+}
+
+/* Cards arriving on screen. Staggered by inline animation-delay. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.rise-in { animation: rise-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .social-chip-on,
+  .rise-in {
+    animation: none !important;
+  }
+  .social-chip-on:hover {
+    transform: none;
+  }
+}

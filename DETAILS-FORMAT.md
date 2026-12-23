@@ -46,6 +46,55 @@ mehfooz hai.
 - Accent wala section poori chaurai leta hai; baqi do columns mein aate hain
   (mobile par sab ek ke neeche ek).
 
+## Tarteeb jo hum istemal karte hain
+
+Renderer jo likha hai usi tarteeb mein chhapta hai, to tarteeb khud ek faisla
+hai. Calling ke liye ye tarteeb tay hai:
+
+1. **Pitch** — sab se upar, `accent: true` ke sath. Sab kuch chhota: opener
+   aur ek do line ki pitch. Caller ki nazar pehle yahin parti hai.
+2. **Kamzori** — ab is business mein kya kami hai, aur hum kya behtar kar
+   sakte hain. Yehi asal wajah hai call karne ki.
+3. **Taqat** — aakhir mein, chhota section. Jo pehle se achha chal raha hai.
+   Ye aakhir mein is liye hai ke caller ko pehle masla yaad rahe, taareef
+   baad mein kaam aati hai.
+
+Score ki wajah (`score_reason`) is JSON mein **nahi** jati — wo leads ka apna
+column hai aur profile par upar, score ke bilkul sath chhapti hai.
+
+### Namoona
+
+```json
+[
+  {
+    "title": "Pitch",
+    "accent": true,
+    "blocks": [
+      { "heading": "Opener", "text": "Hi Omar, maine Gulf Tax ka Instagram dekha..." },
+      { "heading": "Short pitch", "text": "Aap ads chala rahe hain lekin landing par booking ka koi raasta nahi." }
+    ]
+  },
+  {
+    "title": "Kamzori",
+    "blocks": [
+      { "heading": "Instagram", "text": "4.1k followers aur business profile hai, ads bhi chal rahe hain — lekin bio mein koi link nahi aur DM ka jawab nahi aata. Paisa aa raha hai, lead nahi." },
+      { "heading": "Website", "items": ["Booking form nahi", "Mobile par 6 second load"] }
+    ]
+  },
+  {
+    "title": "Taqat",
+    "blocks": [
+      { "heading": "Pehle se achha", "text": "4.6 rating, 88 reviews. Google profile mukammal hai." }
+    ]
+  }
+]
+```
+
+**Ye matn andaze se na likhein.** Ye asli businesses hain aur asli owners ke
+naam ke sath chhapta hai. Jo likha ho wo us business ke apne data se aaya ho —
+uska Instagram, uski website, uske reviews. Jo maloom nahi, wo chhor dein;
+khali section likhna ghalat section likhne se behtar hai.
+
 ## Kaise upload karein
 
 Ek file banayein, jaise `my-details.json`:
