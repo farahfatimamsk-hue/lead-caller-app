@@ -2,13 +2,16 @@ import { BusinessAvatar, Pill, TierBadge } from './Badges'
 import LeadDetails from './LeadDetails'
 import LeadWorkPanel from './LeadWorkPanel'
 import Socials from './Socials'
+import Icon from './Icon'
 
 function Line({ icon, children }) {
   if (!children) return null
   return (
     <div className="text-ink-soft my-[7px] flex items-start gap-2.5 text-[15px]">
-      <span aria-hidden="true" className="w-5 shrink-0 text-center">
-        {icon}
+      {/* The icon sits in its own tinted tile so a column of them reads as a
+          list rather than as stray marks beside the text. */}
+      <span className="text-brand-500 mt-[1px] flex h-[22px] w-[22px] flex-none items-center justify-center rounded-[7px] bg-brand-50">
+        <Icon name={icon} size={14} strokeWidth={1.9} />
       </span>
       <span className="min-w-0 break-words">{children}</span>
     </div>
@@ -77,7 +80,13 @@ export default function ProfileView({
         <div className="flex flex-wrap items-center gap-2">
           {response && (
             <Pill tone={response.action === 'done' ? 'go' : 'skip'}>
-              {response.action === 'done' ? '✅ Done' : '⏭️ Skipped'}
+              <Icon
+                name={response.action === 'done' ? 'check' : 'skip'}
+                size={13}
+                strokeWidth={2.4}
+                className="mr-1.5"
+              />
+              {response.action === 'done' ? 'Done' : 'Skipped'}
               {response.status ? ` · ${response.status}` : ''}
             </Pill>
           )}
@@ -108,15 +117,15 @@ export default function ProfileView({
               {lead.business_name}
             </h1>
 
-            <Line icon="📍">{place}</Line>
-            <Line icon="👤">
+            <Line icon="mapPin">{place}</Line>
+            <Line icon="user">
               {/* One string, not two children: an array of empty values is
                   still truthy, and the row would draw a bare icon. */}
               {lead.owner_name
                 ? lead.owner_name + (lead.owner_role ? ` — ${lead.owner_role}` : '')
                 : null}
             </Line>
-            <Line icon="📞">
+            <Line icon="phone">
               {lead.phone && (
                 <a
                   href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`}
@@ -126,7 +135,7 @@ export default function ProfileView({
                 </a>
               )}
             </Line>
-            <Line icon="✉️">
+            <Line icon="mail">
               {lead.email && (
                 <a
                   href={`mailto:${lead.email}`}
@@ -136,7 +145,7 @@ export default function ProfileView({
                 </a>
               )}
             </Line>
-            <Line icon="🌐">
+            <Line icon="globe">
               {lead.website && (
                 <a
                   href={
@@ -152,7 +161,7 @@ export default function ProfileView({
                 </a>
               )}
             </Line>
-            <Line icon="⭐">
+            <Line icon="star">
               {lead.rating
                 ? `${lead.rating} (${lead.reviews_count ?? 0} reviews)`
                 : null}
@@ -167,16 +176,18 @@ export default function ProfileView({
           <button
             type="button"
             onClick={onDone}
-            className="bg-go min-w-[150px] flex-1 rounded-[16px] px-4 py-[15px] font-black text-white"
+            className="done-grad inline-flex min-w-[150px] flex-1 items-center justify-center gap-2 rounded-[16px] px-4 py-[15px] font-black text-white shadow-[0_10px_24px_#35c48d4d]"
           >
-            ✅ Done + Feedback
+            <Icon name="check" size={18} strokeWidth={2.4} />
+            Done + Feedback
           </button>
           <button
             type="button"
             onClick={onSkip}
-            className="text-brand-ink min-w-[150px] flex-1 rounded-[16px] bg-[#e8e4ff] px-4 py-[15px] font-black"
+            className="text-brand-ink soft-grad inline-flex min-w-[150px] flex-1 items-center justify-center gap-2 rounded-[16px] px-4 py-[15px] font-black"
           >
-            ⏭️ Skip + Reason
+            <Icon name="skip" size={18} strokeWidth={2} />
+            Skip + Reason
           </button>
         </div>
 
@@ -185,17 +196,19 @@ export default function ProfileView({
             type="button"
             onClick={onPrev}
             disabled={position <= 1}
-            className="text-brand-ink flex-1 rounded-[16px] bg-[#e8e4ff] px-4 py-3 font-black disabled:cursor-not-allowed disabled:opacity-40"
+            className="text-brand-ink soft-grad inline-flex flex-1 items-center justify-center gap-2 rounded-[16px] px-4 py-3 font-black disabled:cursor-not-allowed disabled:opacity-40"
           >
-            ◀ Previous
+            <Icon name="chevronLeft" size={17} strokeWidth={2.2} />
+            Previous
           </button>
           <button
             type="button"
             onClick={onNext}
             disabled={position >= total}
-            className="panel-grad flex-1 rounded-[16px] px-4 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="panel-grad inline-flex flex-1 items-center justify-center gap-2 rounded-[16px] px-4 py-3 font-black text-white shadow-[0_10px_24px_#6558c940] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
-            Next ▶
+            Next
+            <Icon name="chevronRight" size={17} strokeWidth={2.2} />
           </button>
         </div>
       </div>

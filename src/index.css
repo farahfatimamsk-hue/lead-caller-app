@@ -39,10 +39,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Used on 17 cards across the admin, team, schedules and details screens.
+   Lifting the definition lifts all of them at once, which is the only way
+   this stays consistent as screens get added. */
 @utility card-soft {
-  background: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #fdfcff 100%);
+  border: 1px solid #ffffff;
   border-radius: 26px;
-  box-shadow: 0 14px 36px #6558c914;
+  box-shadow:
+    0 1px 2px #6558c90f,
+    0 16px 40px #6558c918;
 }
 
 @utility sidebar-grad {
@@ -342,5 +348,99 @@ a:hover {
   }
   .social-chip-on:hover {
     transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- drawer ---
+   The sidebar is the one surface on screen the whole time, so it carries the
+   app's colour. A flat three-stop ramp read as a slab; these two radial
+   lights give it a top-left glow and a deep bottom-right corner, so it has
+   somewhere to recede to. The inset hairline keeps its right edge from
+   dissolving into the page behind it. */
+
+@utility drawer-grad {
+  background:
+    radial-gradient(560px 340px at 46% -10%, #917fee 0%, transparent 70%),
+    radial-gradient(440px 320px at 112% 106%, #4733a0 0%, transparent 66%),
+    linear-gradient(180deg, #6d5ed3 0%, #5b4ec2 44%, #4a3ea6 100%);
+  box-shadow: inset -1px 0 0 #ffffff14;
+}
+
+/* The glassy boxes inside the drawer: search and progress. */
+@utility drawer-panel {
+  background: linear-gradient(180deg, #ffffff1f 0%, #ffffff0d 100%);
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 #ffffff26;
+}
+
+/* The gradient tile the app's name sits next to. */
+@utility brand-mark {
+  background: linear-gradient(140deg, #ffdcef 0%, #cdc2ff 52%, #a08ff2 100%);
+  color: #3b3184;
+  box-shadow:
+    0 8px 20px #1c184055,
+    inset 0 1px 0 #ffffffb3;
+}
+
+/* Nav rows. The active one is a lit pill with a bar down its left edge --
+   on the 80px rail the label is gone, so the bar is what says "you are
+   here". */
+.nav-row {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.nav-row:hover {
+  background: #ffffff12;
+}
+
+.nav-row-on {
+  background: linear-gradient(100deg, #ffffff30 0%, #ffffff12 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 6px 18px #1c184040;
+}
+
+.nav-row-on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 22px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #ffd9ec, #8ff0d2);
+}
+
+/* Full-screen gradient behind the signed-out pages. Same family as the
+   drawer so landing in the app is not a change of scene. */
+@utility sidebar-grad {
+  background:
+    radial-gradient(700px 420px at 30% -5%, #917fee 0%, transparent 68%),
+    radial-gradient(600px 420px at 100% 100%, #4733a0 0%, transparent 64%),
+    linear-gradient(160deg, #6d5ed3 0%, #5b4ec2 46%, #4a3ea6 100%);
+}
+
+/* ---------------------------------------------------------------- buttons ---
+   The two the caller presses all day. Done is the one that ends a call, so
+   it is the only green on the page and it carries its own glow. */
+
+@utility done-grad {
+  background: linear-gradient(135deg, #2bb37b 0%, #35c48d 55%, #52d8a6 100%);
+}
+
+@utility soft-grad {
+  background: linear-gradient(135deg, #efebff 0%, #e4ddff 100%);
+  border: 1px solid #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-row {
+    transition: none !important;
   }
 }

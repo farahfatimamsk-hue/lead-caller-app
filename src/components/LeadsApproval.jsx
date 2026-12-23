@@ -127,7 +127,7 @@ export default function LeadsApproval() {
             type="button"
             disabled={busy || counts.locked === 0}
             onClick={() => run(() => releaseNextBatch(Number(batchSize)))}
-            className="bg-brand-600 rounded-[12px] px-5 py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+            className="panel-grad rounded-[12px] px-5 py-2.5 text-[14px] font-black text-white disabled:opacity-50"
           >
             Kholein
           </button>
@@ -148,7 +148,7 @@ export default function LeadsApproval() {
               type="button"
               onClick={() => setFilter(f.key)}
               className={`rounded-full px-4 py-2 text-[13px] font-bold ${
-                filter === f.key ? 'bg-brand-600 text-white' : 'bg-app-bg'
+                filter === f.key ? 'panel-grad text-white' : 'bg-app-bg'
               }`}
             >
               {f.label}

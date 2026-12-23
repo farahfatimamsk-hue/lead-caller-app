@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Icon from './Icon'
 import { Pill, TierBadge } from './Badges'
 
 const SOCIAL_KEYS = ['instagram', 'facebook', 'whatsapp', 'tiktok', 'snapchat', 'google']
@@ -105,7 +106,7 @@ export default function AllProfiles({ leads, responses, onOpen }) {
             onClick={() => setFilter(f.key)}
             className={`rounded-full px-4 py-2 text-[13px] font-extrabold transition ${
               filter === f.key
-                ? 'bg-brand-600 text-white'
+                ? 'panel-grad text-white'
                 : 'text-brand-ink bg-white hover:bg-brand-50'
             }`}
           >
@@ -167,7 +168,13 @@ export default function AllProfiles({ leads, responses, onOpen }) {
                 <div className="mt-3 flex items-center justify-between gap-2">
                   {r ? (
                     <Pill tone={r.action === 'done' ? 'go' : 'skip'}>
-                      {r.action === 'done' ? '✅ Done' : '⏭️ Skipped'}
+                      <Icon
+                        name={r.action === 'done' ? 'check' : 'skip'}
+                        size={12}
+                        strokeWidth={2.4}
+                        className="mr-1"
+                      />
+                      {r.action === 'done' ? 'Done' : 'Skipped'}
                     </Pill>
                   ) : (
                     <Pill tone="muted">Pending</Pill>

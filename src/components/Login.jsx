@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from './Icon'
 import { supabase } from '../lib/supabase'
 import { authRedirect } from '../lib/authRedirect'
 
@@ -33,7 +34,10 @@ export default function Login() {
 
   return (
     <div className="sidebar-grad flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[420px] rounded-[26px] bg-white p-7 shadow-2xl">
+      <div className="w-full max-w-[420px] rounded-[26px] border border-white bg-gradient-to-b from-white to-[#fbfaff] p-7 shadow-[0_30px_80px_#1c184055]">
+        <div className="brand-mark mb-4 flex h-[46px] w-[46px] items-center justify-center rounded-[15px]">
+          <Icon name="phone" size={22} strokeWidth={2} />
+        </div>
         <div className="text-ink-soft text-[13px]">Dashboard</div>
         <h1 className="mt-1 text-[26px] leading-tight font-extrabold">
           Lead Profile
@@ -79,7 +83,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={busy}
-            className="bg-brand-600 mt-4 w-full rounded-[16px] px-4 py-3.5 font-black text-white disabled:opacity-50"
+            className="panel-grad mt-4 w-full rounded-[16px] px-4 py-3.5 font-black text-white shadow-[0_10px_26px_#6558c94d] disabled:opacity-50 disabled:shadow-none"
           >
             {busy ? 'Ek lamha…' : 'Sign in'}
           </button>

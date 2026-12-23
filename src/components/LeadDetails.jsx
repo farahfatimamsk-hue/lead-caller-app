@@ -16,6 +16,8 @@
  * single focal point.
  */
 
+import Icon from './Icon'
+
 /** Be forgiving about shape: hand-written JSON goes wrong in small ways. */
 function normalise(details) {
   if (!details) return []
@@ -103,7 +105,7 @@ function SectionCard({ section }) {
       <section className="accent-section rounded-[22px] p-[22px]">
         {section.title && (
           <h3 className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#6b4a06]">
-            <span aria-hidden="true">★</span>
+            <Icon name="star" filled size={16} className="text-[#d79a1e]" />
             {section.title}
           </h3>
         )}

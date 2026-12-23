@@ -102,7 +102,7 @@ export function ActionModal({ mode, lead, onCancel, onSave, saving, error }) {
           onClick={() => onSave({ status, note })}
           disabled={saving}
           className={`flex-1 rounded-[16px] px-4 py-3 font-black text-white disabled:opacity-50 ${
-            isDone ? 'bg-go' : 'bg-brand-600'
+            isDone ? 'bg-go' : 'panel-grad'
           }`}
         >
           {saving ? 'Saving…' : 'Save + Next'}

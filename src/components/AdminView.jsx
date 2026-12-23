@@ -38,7 +38,7 @@ export default function AdminView() {
             type="button"
             onClick={() => setTab(t.key)}
             className={`rounded-full px-5 py-2.5 text-[14px] font-bold ${
-              tab === t.key ? 'bg-brand-600 text-white' : 'card-soft'
+              tab === t.key ? 'panel-grad text-white' : 'card-soft'
             }`}
           >
             {t.label}
@@ -128,7 +128,7 @@ function Dashboard() {
               type="button"
               onClick={exportJson}
               disabled={responses.length === 0}
-              className="bg-brand-600 rounded-[14px] px-5 py-2.5 text-[14px] font-bold text-white disabled:opacity-50"
+              className="panel-grad rounded-[14px] px-5 py-2.5 text-[14px] font-bold text-white disabled:opacity-50"
             >
               Called leads JSON
             </button>

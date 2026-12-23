@@ -20,6 +20,7 @@ import { authRedirect } from './lib/authRedirect'
 import ProfileView from './components/ProfileView'
 import Sidebar from './components/Sidebar'
 import { ActionModal } from './components/ActionModals'
+import Icon from './components/Icon'
 
 function Shell({ children, sidebar, onOpenMenu, railed }) {
   return (
@@ -38,9 +39,10 @@ function Shell({ children, sidebar, onOpenMenu, railed }) {
         <button
           type="button"
           onClick={onOpenMenu}
-          className="bg-brand-600 mb-4 rounded-[14px] px-4 py-2.5 font-extrabold text-white lg:hidden"
+          className="panel-grad mb-4 inline-flex items-center gap-2 rounded-[14px] px-4 py-2.5 font-extrabold text-white shadow-[0_8px_20px_#6558c93d] lg:hidden"
         >
-          ☰ Menu
+          <Icon name="menu" size={18} strokeWidth={2} />
+          Menu
         </button>
         {children}
       </main>
@@ -282,7 +284,7 @@ export default function App() {
         <button
           type="button"
           onClick={signOut}
-          className="bg-brand-600 mt-4 rounded-[14px] px-4 py-2.5 font-extrabold text-white"
+          className="panel-grad mt-4 rounded-[14px] px-4 py-2.5 font-extrabold text-white"
         >
           Sign out
         </button>

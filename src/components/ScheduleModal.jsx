@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Icon from './Icon'
 import { SCHEDULE_KINDS } from '../lib/schedules'
 
 /** Round to the next half hour, so the default is a sensible time to pick. */
@@ -82,7 +83,7 @@ export default function ScheduleModal({ lead, saving, error, onCancel, onSave })
                     onChange={() => setKind(k.value)}
                     className="h-4 w-4"
                   />
-                  <span aria-hidden="true">{k.icon}</span>
+                  <Icon name={k.icon} size={17} className="text-brand-500" />
                   <span>{k.label}</span>
                 </label>
               ))}
@@ -131,7 +132,10 @@ export default function ScheduleModal({ lead, saving, error, onCancel, onSave })
 
             {when && (
               <p className={`mt-2 text-[13px] ${inPast ? 'text-[#8c2d12]' : 'text-ink-soft'}`}>
-                {inPast ? '⚠️ Ye waqt guzar chuka hai — ' : ''}
+                {inPast && (
+                  <Icon name="alert" size={14} strokeWidth={2} className="mr-1 inline-block align-[-2px]" />
+                )}
+                {inPast ? 'Ye waqt guzar chuka hai — ' : ''}
                 {when.toLocaleString(undefined, {
                   weekday: 'long',
                   day: 'numeric',
@@ -171,7 +175,7 @@ export default function ScheduleModal({ lead, saving, error, onCancel, onSave })
             <button
               type="submit"
               disabled={saving || !when}
-              className="bg-brand-600 flex-1 rounded-[16px] px-4 py-3 font-black text-white disabled:opacity-50"
+              className="panel-grad flex-1 rounded-[16px] px-4 py-3 font-black text-white disabled:opacity-50"
             >
               {saving ? 'Bheja ja raha hai…' : 'Admin ko bhejein'}
             </button>

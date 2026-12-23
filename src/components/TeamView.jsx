@@ -187,7 +187,7 @@ export default function TeamView() {
             <button
               type="submit"
               disabled={busy === 'create'}
-              className="bg-brand-600 rounded-[14px] px-6 py-3 font-black text-white disabled:opacity-50"
+              className="panel-grad rounded-[14px] px-6 py-3 font-black text-white shadow-[0_8px_20px_#6558c940] disabled:opacity-50"
             >
               {busy === 'create' ? 'Ban raha hai…' : 'Account banayein'}
             </button>
@@ -397,7 +397,7 @@ function TeamRow({ member, busy, onRole, onActive, onQueue, onReset, onDelete })
               onQueue(Number(start), Number(end))
               setEditing(false)
             }}
-            className="bg-brand-600 rounded-[10px] px-4 py-2 text-[13px] font-bold text-white"
+            className="panel-grad rounded-[10px] px-4 py-2 text-[13px] font-bold text-white"
           >
             Mehfooz karein
           </button>

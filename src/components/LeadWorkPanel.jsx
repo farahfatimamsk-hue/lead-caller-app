@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import Icon from './Icon'
 import {
   KIND_ICON,
   KIND_LABEL,
@@ -82,7 +83,7 @@ export default function LeadWorkPanel({ lead, refreshKey, onSchedule }) {
         <button
           type="button"
           onClick={onSchedule}
-          className="bg-brand-600 rounded-[14px] px-4 py-2.5 text-[14px] font-bold text-white"
+          className="panel-grad rounded-[14px] px-4 py-2.5 text-[14px] font-bold text-white"
         >
           + Admin ko bhejein
         </button>
@@ -106,7 +107,7 @@ export default function LeadWorkPanel({ lead, refreshKey, onSchedule }) {
           {schedules.map((s) => (
             <div key={s.id} className="bg-app-bg rounded-[14px] p-3.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span aria-hidden="true">{KIND_ICON[s.kind]}</span>
+                <Icon name={KIND_ICON[s.kind]} size={16} className="text-brand-500" />
                 <span className="text-[14px] font-bold">{KIND_LABEL[s.kind]}</span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${STATUS_PILL[s.status]}`}
@@ -146,8 +147,8 @@ export default function LeadWorkPanel({ lead, refreshKey, onSchedule }) {
                 disabled={opening === f.id}
                 className="bg-app-bg flex w-full items-center gap-3 rounded-[14px] p-3.5 text-left disabled:opacity-60"
               >
-                <span aria-hidden="true" className="text-[20px]">
-                  📎
+                <span className="text-brand-500 flex h-9 w-9 flex-none items-center justify-center rounded-[11px] bg-brand-50">
+                  <Icon name="paperclip" size={17} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-bold">

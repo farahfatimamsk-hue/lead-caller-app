@@ -3,12 +3,14 @@
  * Without it they land straight in the queue with no sign that anything
  * worked — and before this screen existed, on a broken URL and an error.
  */
+import Icon from './Icon'
+
 export default function Welcome({ email, onStart }) {
   return (
     <div className="sidebar-grad flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-[460px] rounded-[26px] bg-white p-8 text-center shadow-2xl">
-        <div className="avatar-grad mx-auto flex h-20 w-20 items-center justify-center rounded-full text-[38px]">
-          ✅
+        <div className="avatar-grad text-brand-900 mx-auto flex h-20 w-20 items-center justify-center rounded-full">
+          <Icon name="check" size={38} strokeWidth={2.4} />
         </div>
 
         <h1 className="mt-5 text-[26px] leading-tight font-extrabold">
@@ -37,7 +39,7 @@ export default function Welcome({ email, onStart }) {
         <button
           type="button"
           onClick={onStart}
-          className="bg-brand-600 mt-6 w-full rounded-[16px] px-4 py-3.5 font-black text-white"
+          className="panel-grad mt-6 w-full rounded-[16px] px-4 py-3.5 font-black text-white shadow-[0_10px_26px_#6558c94d]"
         >
           Kaam shuru karein
         </button>

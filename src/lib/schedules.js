@@ -6,12 +6,14 @@ import { supabase } from './supabase'
  * answers it, and attaches the file. Both sides read it in the same place.
  */
 
+// `icon` is a name from components/Icon.jsx, not a glyph: the kind is
+// chosen here but drawn by whichever screen is showing it.
 export const SCHEDULE_KINDS = [
-  { value: 'meeting', label: 'Meeting book karni hai', icon: '📅' },
-  { value: 'plan', label: 'Plan ya pricing chahiye', icon: '📄' },
-  { value: 'call_again', label: 'Dobara call karni hai', icon: '📞' },
-  { value: 'reminder', label: 'Yaad dihani', icon: '🔔' },
-  { value: 'other', label: 'Koi aur baat', icon: '✏️' },
+  { value: 'meeting', label: 'Meeting book karni hai', icon: 'calendar' },
+  { value: 'plan', label: 'Plan ya pricing chahiye', icon: 'fileText' },
+  { value: 'call_again', label: 'Dobara call karni hai', icon: 'phone' },
+  { value: 'reminder', label: 'Yaad dihani', icon: 'bell' },
+  { value: 'other', label: 'Koi aur baat', icon: 'pencil' },
 ]
 
 export const KIND_LABEL = Object.fromEntries(

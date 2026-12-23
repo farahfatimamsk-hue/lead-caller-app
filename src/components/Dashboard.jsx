@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { C, DonutChart, FunnelBars, TrendChart, useCountUp } from './Charts'
+import Icon from './Icon'
 
 /**
  * The admin's short report: what the calling produced.
@@ -25,8 +26,8 @@ function KpiCard({ face, label, value, sub, icon, delay }) {
     >
       <div className="flex items-start justify-between">
         <span className="text-[13px] font-bold text-white/90">{label}</span>
-        <span aria-hidden="true" className="text-[18px] opacity-80">
-          {icon}
+        <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/20 text-white">
+          <Icon name={icon} size={16} strokeWidth={2} />
         </span>
       </div>
       <div className="mt-2 text-[30px] leading-none font-extrabold tabular-nums">
@@ -123,7 +124,7 @@ export default function Dashboard() {
               type="button"
               onClick={() => setDays(r.days)}
               className={`rounded-full px-4 py-2 text-[13px] font-bold ${
-                days === r.days ? 'bg-brand-600 text-white' : 'bg-app-bg'
+                days === r.days ? 'panel-grad text-white' : 'bg-app-bg'
               }`}
             >
               {r.label}
@@ -134,27 +135,27 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <KpiCard
-          face="kpi-violet" icon="📞" delay={0}
+          face="kpi-violet" icon="phone" delay={0}
           label="Aaj ki calls" value={today.calls}
           sub={`Kul ${t.calls ?? 0}`}
         />
         <KpiCard
-          face="kpi-teal" icon="👍" delay={70}
+          face="kpi-teal" icon="thumbsUp" delay={70}
           label="Positive" value={t.positive ?? 0}
           sub={`${hitRate}% is arse mein`}
         />
         <KpiCard
-          face="kpi-amber" icon="📅" delay={140}
+          face="kpi-amber" icon="calendar" delay={140}
           label="Meetings" value={t.meetings ?? 0}
           sub={`${f.plan ?? 0} ne plan maanga`}
         />
         <KpiCard
-          face="kpi-indigo" icon="🏆" delay={210}
+          face="kpi-indigo" icon="trophy" delay={210}
           label="Convert" value={t.converted ?? 0}
           sub={f.called ? `${Math.round(((f.converted ?? 0) / f.called) * 100)}% calls se` : 'abhi koi nahi'}
         />
         <KpiCard
-          face="kpi-rose" icon="✖️" delay={280}
+          face="kpi-rose" icon="xCircle" delay={280}
           label="Nahi bana" value={t.lost ?? 0}
           sub={`${leads.untouched ?? 0} lead abhi baqi`}
         />

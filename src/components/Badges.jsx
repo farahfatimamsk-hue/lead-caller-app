@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icon from './Icon'
 
 /** Tier badges. HOT gets an animated crown + flame, WARM a golden pill. */
 
@@ -8,7 +9,7 @@ export function TierBadge({ tier }) {
   if (t === 'HOT') {
     return (
       <span className="hot-grad inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
-        <span className="animate-flicker inline-block">🔥</span>
+        <Icon name="flame" filled size={14} className="animate-flicker" />
         HOT LEAD
       </span>
     )
@@ -17,7 +18,8 @@ export function TierBadge({ tier }) {
   if (t === 'WARM') {
     return (
       <span className="bg-warm-bg text-warm-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold">
-        ⭐ WARM
+        <Icon name="star" filled size={13} />
+        WARM
       </span>
     )
   }
@@ -75,13 +77,13 @@ export function BusinessAvatar({ name, tier, imageUrl, size = 170 }) {
       style={{ width: size, height: size, fontSize: Math.round(size * 0.3) }}
     >
       {isHot && (
-        <span
-          className="animate-bob absolute drop-shadow-lg"
-          style={{ top: -18, right: 8, fontSize: 42 }}
-          aria-hidden="true"
-        >
-          👑
-        </span>
+        <Icon
+          name="crown"
+          filled
+          size={Math.round(size * 0.26)}
+          className="animate-bob absolute text-[#f7b733] drop-shadow-[0_4px_10px_#c9811f55]"
+          style={{ top: -Math.round(size * 0.1), right: Math.round(size * 0.05) }}
+        />
       )}
       {showImage ? (
         <img

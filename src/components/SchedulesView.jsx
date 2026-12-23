@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Icon from './Icon'
 import {
   KIND_ICON,
   KIND_LABEL,
@@ -105,7 +106,7 @@ export default function SchedulesView() {
               type="button"
               onClick={() => setFilter(f.key)}
               className={`rounded-full px-4 py-2 text-[13px] font-bold ${
-                filter === f.key ? 'bg-brand-600 text-white' : 'bg-app-bg'
+                filter === f.key ? 'panel-grad text-white' : 'bg-app-bg'
               }`}
             >
               {f.label}
@@ -214,8 +215,8 @@ function ScheduleCard({ row, userId, busy, onDone, onReopen, onCancel, onChanged
       className={`card-soft p-5 ${row.status === 'open' ? '' : 'opacity-75'}`}
     >
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <span aria-hidden="true" className="text-[20px]">
-          {KIND_ICON[row.kind]}
+        <span className="text-brand-600 flex h-10 w-10 flex-none items-center justify-center rounded-[13px] bg-brand-50">
+          <Icon name={KIND_ICON[row.kind]} size={19} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-extrabold">{KIND_LABEL[row.kind]}</div>
@@ -252,7 +253,7 @@ function ScheduleCard({ row, userId, busy, onDone, onReopen, onCancel, onChanged
         <div className="mt-3 space-y-2">
           {files.map((f) => (
             <div key={f.id} className="bg-app-bg flex items-center gap-3 rounded-[12px] p-3">
-              <span aria-hidden="true">📎</span>
+              <Icon name="paperclip" size={17} className="text-brand-500" />
               <button
                 type="button"
                 onClick={() => open(f)}
@@ -286,7 +287,14 @@ function ScheduleCard({ row, userId, busy, onDone, onReopen, onCancel, onChanged
           className="border-brand-300 min-w-[180px] flex-1 rounded-[10px] border px-3 py-2 text-[13px]"
         />
         <label className="bg-app-bg cursor-pointer rounded-[10px] px-4 py-2 text-[13px] font-bold">
-          {uploading ? 'Ja rahi hai…' : '📎 File lagayein'}
+          {uploading ? (
+            'Ja rahi hai…'
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="paperclip" size={15} />
+              File lagayein
+            </span>
+          )}
           <input
             ref={fileInput}
             type="file"
