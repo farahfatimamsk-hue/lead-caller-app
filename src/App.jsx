@@ -312,23 +312,46 @@ export default function App() {
     />
   )
 
-  if (!queueNos.length) {
+  // An empty queue used to replace the whole app, Admin included. But a
+  // fresh import lands with every lead promoted and none released yet, and
+  // Admin -> Leads is the one screen that releases them -- so an admin with
+  // an empty queue was locked out of the only page that could fix it.
+  // Callers still get the explanation; a manager gets sent to the right tab.
+  if (!queueNos.length && !(view === 'admin' && canManage)) {
     return (
       <Shell sidebar={sidebar} railed={!pinned} onOpenMenu={() => setMenuOpen(true)}>
         <div className="card-soft p-8">
-          <h2 className="text-[20px] font-extrabold">No profiles assigned yet</h2>
-          <p className="text-ink-soft mt-2">
-            Your account is signed in, but an admin has not given you a slice of
-            the queue. Until then there is nothing for you to call — that is the
-            safeguard that stops two people ringing the same business.
-          </p>
-          <p className="text-ink-soft mt-2 text-[14px]">
-            Admin: run the two statements at the bottom of{' '}
-            <code className="bg-brand-50 rounded px-1.5 py-0.5">
-              supabase/schema.sql
-            </code>{' '}
-            for this email.
-          </p>
+          <h2 className="text-[20px] font-extrabold">
+            {canManage ? 'Abhi koi lead khuli nahi' : 'No profiles assigned yet'}
+          </h2>
+          {canManage ? (
+            <>
+              <p className="text-ink-soft mt-2">
+                Leads master database mein mojood hain, lekin abhi tak koi
+                calling ke liye kholi nahi gayi. Jab tak koi lead khuli nahi,
+                yahan call karne ko kuch nahi hoga.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleNav('admin')}
+                className="panel-grad mt-4 rounded-[14px] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_8px_20px_#6558c940]"
+              >
+                Admin → Leads kholein
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-ink-soft mt-2">
+                Your account is signed in, but an admin has not given you a
+                slice of the queue. Until then there is nothing for you to call
+                — that is the safeguard that stops two people ringing the same
+                business.
+              </p>
+              <p className="text-ink-soft mt-2 text-[14px]">
+                Apne admin se kahiye ke wo aap ko queue ka hissa de dein.
+              </p>
+            </>
+          )}
         </div>
       </Shell>
     )
