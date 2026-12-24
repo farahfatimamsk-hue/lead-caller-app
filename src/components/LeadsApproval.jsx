@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { scoreTone } from '../lib/tiers'
 import {
   approveLeads,
   fetchLeadsForApproval,
@@ -213,13 +214,7 @@ export default function LeadsApproval() {
                     className="h-4 w-4 flex-none"
                   />
                   <span
-                    className={`flex-none rounded-[9px] px-2 py-1 text-[12px] font-black ${
-                      l.score >= 8
-                        ? 'hot-grad text-white'
-                        : l.score >= 6
-                          ? 'bg-warm-bg text-warm-ink'
-                          : 'bg-brand-100 text-brand-ink'
-                    }`}
+                    className={`flex-none rounded-[9px] px-2 py-1 text-[12px] font-black ${scoreTone(l)}`}
                     title={l.score_reason || 'Is score ki wajah nahi likhi gayi'}
                   >
                     {l.score ?? '–'}

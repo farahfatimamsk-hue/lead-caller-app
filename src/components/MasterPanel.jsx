@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import Icon from './Icon'
 import { fetchLeadFacets, promoteFromMaster, setReleasedByFilter } from '../lib/data'
 
 /**
@@ -99,6 +100,9 @@ export default function MasterPanel({ onChanged }) {
   }
 
   const waiting = (facets?.master_total ?? 0) - (facets?.leads_total ?? 0)
+  // Held back by the F_REJECT / HOLD gate. Counted apart from master_total,
+  // which is what can still be promoted.
+  const gated = facets?.gated_total ?? 0
   const describe =
     [
       countries.length ? countries.join(', ') : null,
@@ -118,11 +122,23 @@ export default function MasterPanel({ onChanged }) {
           chalti hui calling kabhi kharab nahi hoti.
         </p>
 
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile label="Master mein" value={facets?.master_total ?? 0} tone="kpi-indigo" />
           <Tile label="Calling list par" value={facets?.leads_total ?? 0} tone="kpi-teal" />
           <Tile label="Intezar mein" value={waiting > 0 ? waiting : 0} tone="kpi-amber" />
+          <Tile label="Roki gayin" value={gated} tone="kpi-rose" />
         </div>
+
+        {gated > 0 && (
+          <p className="text-ink-soft mt-3 flex items-start gap-2 text-[13px]">
+            <Icon name="alert" size={15} className="mt-[2px] flex-none text-[#c2410c]" />
+            <span>
+              <b>{gated}</b> leads F_REJECT ya HOLD ki wajah se roki gayi hain. Ye
+              master mein mehfooz hain lekin calling list par kabhi nahi jayengi —
+              upar wala &ldquo;Master mein&rdquo; number inhein nahi ginta.
+            </span>
+          </p>
+        )}
       </div>
 
       <div className="card-lift p-6">

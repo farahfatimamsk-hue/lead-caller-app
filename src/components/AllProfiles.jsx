@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { scoreTone } from '../lib/tiers'
 import Icon from './Icon'
 import { Pill, TierBadge } from './Badges'
 
@@ -132,13 +133,7 @@ export default function AllProfiles({ leads, responses, onOpen }) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <span
-                    className={`rounded-[9px] px-2 py-0.5 text-[12px] font-black ${
-                      l.score >= 8
-                        ? 'hot-grad text-white'
-                        : l.score >= 6
-                          ? 'bg-warm-bg text-warm-ink'
-                          : 'bg-brand-100 text-brand-ink'
-                    }`}
+                    className={`rounded-[9px] px-2 py-0.5 text-[12px] font-black ${scoreTone(l)}`}
                   >
                     {l.score ?? '–'}
                   </span>
