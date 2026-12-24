@@ -8,6 +8,8 @@ import {
 } from '../lib/data'
 import MasterPanel from './MasterPanel'
 
+const PAGE = 200
+
 const FILTERS = [
   { key: 'all', label: 'Sab' },
   { key: 'locked', label: 'Band' },
@@ -27,6 +29,11 @@ export default function LeadsApproval() {
   const [term, setTerm] = useState('')
   const [picked, setPicked] = useState(() => new Set())
   const [batchSize, setBatchSize] = useState(50)
+  // The list sits in a 520px scroller, so drawing all 1363 rows built a
+  // thousand nodes nobody could see and froze the tab on open. Draw a page
+  // of them; filter and search still run over every lead, so nothing is
+  // hidden from a search and picking still reaches the whole set.
+  const [limit, setLimit] = useState(PAGE)
 
   const refresh = useCallback(async () => {
     setError('')
@@ -147,7 +154,10 @@ export default function LeadsApproval() {
             <button
               key={f.key}
               type="button"
-              onClick={() => setFilter(f.key)}
+              onClick={() => {
+                setFilter(f.key)
+                setLimit(PAGE)
+              }}
               className={`rounded-full px-4 py-2 text-[13px] font-bold ${
                 filter === f.key ? 'panel-grad text-white' : 'bg-app-bg'
               }`}
@@ -158,7 +168,10 @@ export default function LeadsApproval() {
 
           <input
             value={term}
-            onChange={(e) => setTerm(e.target.value)}
+            onChange={(e) => {
+              setTerm(e.target.value)
+              setLimit(PAGE)
+            }}
             placeholder="Naam, mulk, title ya number"
             className="border-brand-300 ml-auto w-full max-w-[240px] rounded-[12px] border px-3 py-2 text-[14px]"
           />
@@ -198,11 +211,12 @@ export default function LeadsApproval() {
         ) : (
           <>
             <p className="text-ink-soft mt-4 text-[13px]">
-              {shown.length} dikh rahi hain · score ke hisab se, sab se zyada
-              upar
+              {shown.length} mil{shown.length === 1 ? 'i' : 'in'}
+              {shown.length > limit ? ` · pehli ${limit} dikh rahi hain` : ''} ·
+              score ke hisab se, sab se zyada upar
             </p>
             <div className="mt-2 max-h-[520px] space-y-1.5 overflow-y-auto pr-1">
-              {shown.map((l) => (
+              {shown.slice(0, limit).map((l) => (
                 <label
                   key={l.queue_no}
                   className="bg-app-bg flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5"
@@ -244,6 +258,15 @@ export default function LeadsApproval() {
                   </span>
                 </label>
               ))}
+              {shown.length > limit && (
+                <button
+                  type="button"
+                  onClick={() => setLimit((n) => n + PAGE)}
+                  className="card-soft w-full rounded-[12px] px-3 py-2.5 text-[13px] font-bold"
+                >
+                  Aur {Math.min(PAGE, shown.length - limit)} dikhayein · {shown.length - limit} baqi
+                </button>
+              )}
             </div>
           </>
         )}

@@ -161,8 +161,10 @@ export async function fetchLeadsForApproval() {
   const { data, error } = await supabase
     .from('leads')
     .select(
+      // No image_url: this screen draws no pictures, and at 1363 leads it
+      // was 267 kB of URLs nobody looked at.
       'queue_no, lead_id, business_name, city, country, tier, score, ' +
-        'score_reason, owner_title, released, image_url',
+        'score_reason, owner_title, released',
     )
     .eq('callable', true)
     .order('score', { ascending: false, nullsFirst: false })

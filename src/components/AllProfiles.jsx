@@ -38,6 +38,8 @@ function SocialCount({ socials }) {
   )
 }
 
+const PAGE = 120
+
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'pending', label: 'Pending' },
@@ -48,6 +50,9 @@ const FILTERS = [
 export default function AllProfiles({ leads, responses, onOpen }) {
   const [filter, setFilter] = useState('all')
   const [term, setTerm] = useState('')
+  // Same reason as the approval list: a card per lead is far more markup,
+  // and a caller never scrolls a thousand of them anyway.
+  const [limit, setLimit] = useState(PAGE)
 
   const rows = useMemo(() => {
     const q = term.trim().toLowerCase()
@@ -93,7 +98,10 @@ export default function AllProfiles({ leads, responses, onOpen }) {
         </div>
         <input
           value={term}
-          onChange={(e) => setTerm(e.target.value)}
+          onChange={(e) => {
+            setTerm(e.target.value)
+            setLimit(PAGE)
+          }}
           placeholder="Naam, shehar, mulk ya title"
           className="border-brand-300 w-full rounded-[14px] border bg-white px-4 py-2.5 text-[14px] outline-none sm:w-[280px]"
         />
@@ -104,7 +112,10 @@ export default function AllProfiles({ leads, responses, onOpen }) {
           <button
             key={f.key}
             type="button"
-            onClick={() => setFilter(f.key)}
+            onClick={() => {
+              setFilter(f.key)
+              setLimit(PAGE)
+            }}
             className={`rounded-full px-4 py-2 text-[13px] font-extrabold transition ${
               filter === f.key
                 ? 'panel-grad text-white'
@@ -122,7 +133,7 @@ export default function AllProfiles({ leads, responses, onOpen }) {
         </div>
       ) : (
         <div className="mt-[18px] grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
-          {rows.map((l) => {
+          {rows.slice(0, limit).map((l) => {
             const r = responses.get(l.lead_id)
             return (
               <button
@@ -180,6 +191,16 @@ export default function AllProfiles({ leads, responses, onOpen }) {
             )
           })}
         </div>
+      )}
+
+      {rows.length > limit && (
+        <button
+          type="button"
+          onClick={() => setLimit((n) => n + PAGE)}
+          className="card-soft mt-4 w-full rounded-[16px] px-4 py-3 text-[14px] font-bold"
+        >
+          Aur {Math.min(PAGE, rows.length - limit)} dikhayein · {rows.length - limit} baqi
+        </button>
       )}
     </>
   )
